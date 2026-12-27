@@ -2,20 +2,22 @@
 
 2026-12-27 · Windows x64 本地验收 · 利莉尔文化传媒
 
-**结论为可供内部试用，尚未完成跨系统和全部设备验收。** 本地 Git 的开工审查提交为 `4f15adf`，构建源码为 `c5b42bc84ced89cbc87bf2f42b018e9c1b4e6b78`。之后只补充测试记录和源码包校验说明。没有创建远端、推送、公开仓库、选择项目 LICENSE 或发布 Release。
+**结论为可供内部试用，尚未完成跨系统和全部设备验收。** 本地 Git 的开工审查提交为 `4f15adf`，构建源码为 `9729545d291cb52ecedc0f55fe5847e90fd9ccc1`。负责人已批准 OGG 转换的两项依赖，见 [OGG 授权与实现记录](OGG_REVIEW.md)。之后只补充验收文档和证据。没有创建远端、推送、公开仓库、选择项目 LICENSE 或发布 Release。
 
 ## 交付及授权范围
 
 | 项目 | 核验结果 |
 | --- | --- |
-| 交付 | LilierAudio-v0.1.0-win-x64-portable.zip，65,365,352 字节。解压后 414 个文件，146,915,706 字节 |
-| SHA256 | `46F0E6C2BF65EBD961B581616CAB74870ABFC097A4E195ADC56E083D5E09F653` |
+| 交付 | LilierAudio-v0.1.0-win-x64-portable.zip，65,656,284 字节。解压后 417 个文件，147,810,084 字节 |
+| SHA256 | `F64696F8281F5F08CFC30F8184822FC8F245D7D39196B9EE338E748BB6065229` |
 | 运行时 | 395 个框架文件合计 146,202,160 字节，不含编译后的应用宿主。自包含 .NET 10.0.16 / WPF，普通权限，无安装程序 |
-| 外部应用包 | 直接 0，传递 0。测试工具包 0。未引入 NAudio、FFmpeg、额外驱动、在线 SDK 或第三方 UI、音频框架 |
+| 外部应用包 | NuGet 直接 0，传递 0。测试工具包 0。未引入 NAudio、FFmpeg、额外驱动、在线 SDK 或第三方 UI 框架 |
+| OGG 原生组件 | 两项经批准的上游依赖。libogg 1.3.6 负责封装和校验，libvorbis 1.3.7 负责 Vorbis 编解码并依赖 libogg。以一个 LilierAudio.Ogg.dll 提供，885,248 字节。两份 BSD-3-Clause 原文随包附带 |
+| OGG 构建 | MSVC 14.44.35207，编译器 19.44.35230.0，Windows SDK 10.0.26100.0。静态链接发行版运行库，直接导入只有 KERNEL32.dll。未使用存在两项已知公告的 vorbisfile.c。MSVC 数值转换诊断说明见 [增补审查](OGG_REVIEW.md) |
 | 编译 | 官方 SDK 10.0.405、内置 NuGet 7.9.1-rc.57119，锁定 6 个项目。Release 0 错误、0 警告 |
 | Windows 原生组件 | MMDevice 与 WASAPI 提供设备和共享模式内录，WinMM waveOut 负责流式试听，Media Foundation 负责媒体解码、编码和封装，user32 注册热键。均由操作系统提供 |
 | SDK 隐式组件 | NETCore、WindowsDesktop 运行时包及 NETCore Host 模板 10.0.16，用于无需安装的本地启动、基础类和桌面渲染。另有 ASP.NET Core 10.0.16 恢复包，仅构建机使用 |
-| 核验 | 框架包 SHA512、微软和 NuGet 仓库签名、模板重建、11 份原文及声明、逐文件回读、SBOM 的 CycloneDX 1.6 官方 JSON Schema 验证通过 |
+| 核验 | 框架包 SHA512、微软和 NuGet 仓库签名、模板重建、13 份原文及声明、逐文件回读、SBOM 的 CycloneDX 1.6 官方 JSON Schema 验证通过 |
 | 漏洞检查 | NuGet 官方 VulnerabilityInfo 两页共 358 个版本区间，四个框架和宿主包 ID 的 10.0.16 无已知匹配。公告时间截至 2026-12-27 09:31:58 UTC。不覆盖操作系统、全部编解码器和所有供应链风险 |
 
 自研代码建议 MIT，需负责人确认。品牌和占位图形独立保留。微软 Windows 运行时含 .NET Library 与 Windows SDK 例外，对外分发前需复核用户及分发商条款、责任和地区性编解码专利。EXE 未签名，SmartScreen 可能提示。详情见 [开工审查](../DEPENDENCY_AUDIT.md)、[第三方声明](../THIRD_PARTY_NOTICES.md)、[素材范围](../ASSET_LICENSE.md) 与 [发布草稿](RELEASE_DRAFT.md)。
@@ -23,25 +25,33 @@
 ## 构建与便携验证
 
 - 开发主机 Windows 10 22H2 x64 Build 19045，系统原有 .NET 6 / 8 运行时，无已安装的 .NET SDK。使用项目内经 SHA512 核对和 Authenticode 验证的微软 SDK ZIP，未做系统安装。该 Win10 版本已不在 [.NET 10 当前通用支持表](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md#windows)。
-- 通过 `./scripts/package.ps1 -UseLocalFeed` 在本地生成，使用预取且锁定的微软包，同时联网查询公告和验签。未执行上传。AUDIT.txt 保留打包时的两次提交检查结果。源码归档另外包含最终验收记录。检查本地历史及暂存区常见密钥、个人目录和禁入文件模式，人工核对截图。ZIP 不含测试程序集、测试音频、调试符号、用户配置、密码、令牌或个人路径。输出旁附 AUDIT.txt、FILES.csv、SBOM.cdx.json、SHA256SUMS.txt。
-- 另将 Git 归档解压至独立目录，用空 NuGet 缓存和相同框架源锁定恢复，指定相同 SourceRevisionId，编译六个工程并重跑 28 组核心测试。排除了原工作区与归档的清单换行差异。独立构建与实际交付 ZIP 的 414 个文件逐一比对，SHA256 全部一致。该项核验解压内容，未要求 ZIP 时间戳或 SBOM 序号相同。
-- 用 `./scripts/smoke.ps1` 将 ZIP 解压到中文和空格目录，逐项比对 414 个文件的 SHA256。子进程 PATH 仅保留 Windows 和 System32，DOTNET_ROOT 及 DOTNET_ROOT_X64 指向不存在的目录。直接启动 EXE，实测 coreclr、hostfxr、hostpolicy、PresentationNative_cor3 和 wpfgfx_cor3 均从解压目录加载。窗口响应并正常退出。没有安装额外运行环境。本机仍有系统组件和旧版共享运行时，**干净 Windows 镜像测试仍未执行**。
+- 通过 `./scripts/package.ps1 -UseLocalFeed` 在本地生成，使用预取且锁定的微软包，同时联网查询公告和验签。未执行上传。AUDIT.txt 保留打包时的四次提交检查结果。源码归档另外包含最终验收记录。检查本地历史及暂存区常见密钥、个人目录和禁入文件模式，人工核对截图。ZIP 不含测试程序集、测试音频、调试符号、用户配置、密码、令牌或个人路径。输出旁附 AUDIT.txt、FILES.csv、SBOM.cdx.json、SHA256SUMS.txt。
+- 另将 Git 归档解压至独立目录，用空 NuGet 缓存和相同框架源锁定恢复，指定相同 SourceRevisionId，编译六个工程并重跑 31 组核心测试。排除了原工作区与归档的清单换行差异。独立构建与实际交付 ZIP 的 417 个文件逐一比对，SHA256 全部一致。该项核验解压内容，未要求 ZIP 时间戳或 SBOM 序号相同。
+- 用 `./scripts/smoke.ps1` 将 ZIP 解压到中文和空格目录，逐项比对 417 个文件的 SHA256。子进程 PATH 仅保留 Windows 和 System32，DOTNET_ROOT 及 DOTNET_ROOT_X64 指向不存在的目录。直接启动 EXE，实测 coreclr、hostfxr、hostpolicy、PresentationNative_cor3、wpfgfx_cor3 和 LilierAudio.Ogg 均从解压目录加载。窗口响应并正常退出。没有安装额外运行环境。本机仍有系统组件和旧版共享运行时，**干净 Windows 镜像测试仍未执行**。
 
 ## 自动测试与编解码
 
 | 项目 | 结果 | 范围 |
 | --- | --- | --- |
-| LilierAudio.Tests | 28 通过，0 失败，0 跳过 | PCM、恢复、异常数据、中文与 Unicode、并发避让、取消、重采样、声道、静音、选区、增益、峰值保护、淡化、接缝、直拷和往返 |
+| LilierAudio.Tests | 31 通过，0 失败，0 跳过 | PCM、恢复、异常数据、中文与 Unicode、并发避让、取消、重采样、声道、静音、选区、增益、峰值保护、淡化、接缝、直拷和往返 |
 | CaptureProbe --synthetic | 通过 | 1,440,000 个环形缓存样本逐一一致，左右 RMS 0.530330 / 0.176777，满幅指示触发。仅作离线验证 |
-| MediaProbe | 88 通过，0 失败，8 组参数跳过 | 87 组音频往返，1 个 MP4 视频提取。另有 Ogg Opus 输入能力探测失败，未列入通过 |
+| MediaProbe | 270 通过，0 失败，8 组参数跳过 | 182 组 Ogg Vorbis、87 组系统音频往返，1 个 MP4 视频提取。另有 Ogg Opus 输入能力探测失败，未列入通过 |
 | 极短音频单独诊断 | **12 个已知失败** | 48 kHz 下 4 帧及 1,024 帧的单、双声道 MP3、M4A、AAC 不能正确封装或回读。应用拦截失败输出，保留原始文件。建议使用 WAV |
 | 界面回归 | 本机通过 | 3 份合成文件入队并转为 MP3，切换声道保留位深，静音选区、缩放、试听、循环接缝、修改效果停播、倒计时、暂停、跨页状态与自动停止 |
 
 [自动测试输出摘要](evidence/regression.txt) 保留各组结果、跳过原因和公告检查时间。
 
-WAV 可读取 PCM8/16/24/32 和 float32，写 PCM16/24 或 float32。整段不处理导出可逐字节保留受支持的同精度 WAV，包括 float32 超满幅余量。MP3 的 32/44.1/48 kHz 和 M4A、ADTS AAC 的 44.1/48 kHz 均通过单、双声道往返。16 bit FLAC 编码通过 44.1/48/88.2/96/192 kHz；8/16/22.05/32 kHz 各两组未提供所需编码类型，跳过。系统不提供 Ogg 输出封装器，未开启 Vorbis 或 Opus 导出。MP4 的 660 Hz 参考音频提取为 96,256 帧，中心一秒实测 660 Hz。详见 [参数矩阵、信号和时长](media.md) 及 [备选库审查](media-alternatives.md)。
+WAV 可读取 PCM8/16/24/32 和 float32，写 PCM16/24 或 float32。整段不处理导出可逐字节保留受支持的同精度 WAV，包括 float32 超满幅余量。MP3 的 32/44.1/48 kHz 和 M4A、ADTS AAC 的 44.1/48 kHz 均通过单、双声道往返。16 bit FLAC 编码通过 44.1/48/88.2/96/192 kHz；8/16/22.05/32 kHz 各两组未提供所需编码类型，跳过。系统不提供 Ogg 输出封装器，使用本地 Xiph 组件完成 Ogg Vorbis 导入和导出。暂不支持 Opus 导出。[OGG 逐档实测](evidence/ogg.txt) 中 183 组通过含 1 组 MP4 提取。MP4 的 660 Hz 参考音频提取为 96,256 帧，中心一秒实测 660 Hz。详见 [参数矩阵、信号和时长](media.md) 及 [备选库审查](media-alternatives.md)。
+
+### OGG 界面复测
+
+[转换完成](screenshots/convert-ogg.png) · [小窗口](screenshots/small-convert-ogg.png) · [默认格式](screenshots/settings-ogg.png)
+
+以 WindowProbe 的 `--ogg` 模式跑通三个合成 WAV 的实际队列转换，验证 OggS、Vorbis 标识和回读。重新在编辑器打开转换文件，并核对默认转换格式。已目检标准窗口、最小窗口与设置。仅包括单一 Vorbis 逻辑流，详见 [兼容范围](media.md)。
 
 ## 录音实机结果
+
+下列硬件、长录和定时录音数据采自同版本增补 OGG 前的录音实现。此次未改录音引擎，未重复一小时压力测试。
 
 - 枚举 12 个播放和 7 个输入端点。默认端点 44,100 Hz 双声道，录音保留设备时钟。24 bit 环回低电平测试音左 997 Hz、右 1499 Hz 均检出，扣除约 0.7 秒暂停后时间误差 −4.643 毫秒，缓冲拒收 0，驱动不连续 0，未触发削波。
 - 非默认空闲端点没有数据包时补静音 132,877 帧。回溯 15 秒保存 661,500 帧。64 KiB 测试上限触发 13 段。意外退出后从检查点 88,231 帧恢复到 104,615 帧。模拟消费停顿触发缓冲拒收 441 帧，自动停止并保住已接收的 113,369 帧。文件区域锁引发实际 I/O 错误后恢复 88,200 帧。故障注入不等于真实磁盘写满。
