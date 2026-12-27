@@ -24,7 +24,7 @@ public static class Conversion
         cancel.ThrowIfCancellationRequested();
         if (paths.Count == 0) throw new ArgumentException("请先添加文件。");
         string ext = options.Extension.ToLowerInvariant();
-        if (ext is not (".wav" or ".mp3" or ".m4a" or ".aac" or ".flac"))
+        if (ext is not (".wav" or ".mp3" or ".m4a" or ".aac" or ".flac" or ".ogg"))
             throw new NotSupportedException("无可用的封装器。");
         using var first = Open(paths[0]);
         var wave = first as WaveReader;
@@ -45,6 +45,7 @@ public static class Conversion
                 rate == first.Rate && channels == first.Channels &&
                 (wave != null ? options.Bits == 0 || bits == wave.Bits && (bits != 32 || wave.IsFloat) : options.Kbps == 0 && Media.CanCopy(paths[0], ext, first)))
             {
+                if (first is OggReader vorbis) VerifyOgg(vorbis, first.Frames, cancel);
                 Copy(paths[0], temp, cancel, progress);
                 cancel.ThrowIfCancellationRequested();
                 return new(Files.Commit(temp, target), first.Frames, rate, channels, true, 0, wave?.Bits ?? 0);
@@ -55,7 +56,11 @@ public static class Conversion
             {
                 int[] supported = Media.Bitrates(ext, rate, channels);
                 if (supported.Length == 0) throw new NotSupportedException(Media.UnavailableReason(ext, rate, channels));
-                if (kbps == 0) kbps = supported.Contains(192) ? 192 : supported[^1];
+                if (kbps == 0)
+                {
+                    int preferred = ext == ".ogg" && channels == 1 ? 96 : 192;
+                    kbps = supported.Contains(preferred) ? preferred : supported[^1];
+                }
                 if (!supported.Contains(kbps)) throw new NotSupportedException("此文件不支持所选码率。请选择自动码率。");
             }
 
@@ -80,14 +85,31 @@ public static class Conversion
             using (var verify = Open(temp))
             {
                 if (verify.Rate != rate || verify.Channels != channels ||
-                    (verify is WaveReader w && (w.Frames != total || w.Bits != bits)) || verify.Read(new float[512]) == 0)
+                    (verify is WaveReader w && (w.Frames != total || w.Bits != bits)) ||
+                    (ext == ".ogg" ? verify is not OggReader : verify.Read(new float[512]) == 0))
                     throw new InvalidDataException("输出回读验证失败，已保留原件。");
+                if (verify is OggReader vorbis) VerifyOgg(vorbis, total, cancel);
             }
             cancel.ThrowIfCancellationRequested();
-            return new(Files.Commit(temp, target), total, rate, channels, false, overloaded, ext == ".wav" ? bits : 16, kbps);
+            return new(Files.Commit(temp, target), total, rate, channels, false, overloaded,
+                ext switch { ".wav" => bits, ".ogg" => 0, _ => 16 }, kbps);
         }
         catch (Exception) when (cancel.IsCancellationRequested) { throw new OperationCanceledException(cancel); }
         finally { File.Delete(temp); }
+    }
+
+    static void VerifyOgg(OggReader input, long expected, CancellationToken token)
+    {
+        long frames = 0;
+        var buffer = new float[4096 * input.Channels];
+        int count;
+        while ((count = input.Read(buffer)) > 0)
+        {
+            token.ThrowIfCancellationRequested();
+            frames += count / input.Channels;
+        }
+        if (frames == 0 || frames != expected || frames != input.Frames)
+            throw new InvalidDataException("OGG 回读帧数不匹配，已保留原件。");
     }
 
     internal static void Copy(string path, string temp, CancellationToken token, Action<double>? progress)

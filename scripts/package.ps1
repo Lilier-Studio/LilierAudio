@@ -20,6 +20,13 @@ $hostId = 'Microsoft.NETCore.App.Host.win-x64'
 $hostSHA256 = 'AE8F9F4DEAF8CCBCAC32D7513062D3847D14A7B46CBD883BD2EDD6AFA5D49796'
 $coreId = 'Microsoft.NETCore.App.Runtime.win-x64'
 $desktopId = 'Microsoft.WindowsDesktop.App.Runtime.win-x64'
+$nativeName = 'LilierAudio.Ogg.dll'
+$nativePath = Join-Path $projectDir ".work/ogg-native/$nativeName"
+$vendorPin = '68084F70AE3FF26A0C83DA1CB4FDDB815B79F4E55B2B8356BF4E6DC7AE164A63'
+$xiph = @(
+    @{ Id='ogg'; Name='libogg'; Version='1.3.6'; SHA256='e347b59c29e8f938bb48b2fda5da02f2d5d97316c004abaa76e171cf4a2fbdd7' }
+    @{ Id='vorbis'; Name='libvorbis'; Version='1.3.7'; SHA256='57c8bc92d2741934b8dc939af49c2639edc44b8879cba2ec14ad3189e2814582' }
+)
 $projectDirs = 'src/LilierAudio.Core','src/LilierAudio.App','tests/LilierAudio.Tests',
     'tests/CaptureProbe','tests/MediaProbe','tests/WindowProbe'
 # SDK-generated downloadDependencies are absent from packages.lock.json.
@@ -30,6 +37,8 @@ $packagePins = [ordered]@{
     'Microsoft.AspNetCore.App.Runtime.win-x64' = '08C7076496A032763811B821B16DC65E81A3E4D55BC6A12928045258F5E7168C99028806AC7B136F474947A8B0244524874D82E43AA1A8DBB5ADBD68679EB99F'
 }
 $noticePins = @{
+    'libogg-1.3.6-COPYING.txt' = 'D2AB5758336489DA61C12CC5BB757DA5339C4AE9001F9BB0562B4370249AF814'
+    'libvorbis-1.3.7-COPYING.txt' = 'EC1815DB59FCD302846DF949D7424876CB2E2DC5ED1606C5FB0B36787B1CF43A'
     'Microsoft-NET-Library.html' = '0F69BE2C8AC44C3980047664C3347FF22CBA5842DC9D8B0A88A4F0914645A780'
     'Microsoft-Windows-SDK.html' = '2A52C64E72D2F5D04DEE4B1F018AF75F3929013152EE48CF5B0FC5121A6CFEE0'
     'dotnet-win-x64-LICENSE.txt' = '7F6839A61CE892B79C6549E2DC5A81FDBD240A0B260F8881216B45B7FDA8B45D'
@@ -45,6 +54,19 @@ $noticePins = @{
 
 function Get-Digest([string]$Path) {
     (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
+}
+
+function Read-VerifiedNativeBuild {
+    $info = Get-Content -Raw -LiteralPath '.work/ogg-native/build.json' | ConvertFrom-Json
+    $key = @($vendorPin, $info.Toolset, $info.Compiler, $info.WindowsSDK,
+        (Get-Digest 'native/ogg_bridge.c'), (Get-Digest 'scripts/build-ogg.ps1')) -join ':'
+    if ($info.Toolset -notmatch '^14\.44\.\d+$' -or $info.Compiler -notmatch '^19\.44\.\d+(\.\d+)?$' -or
+        $info.WindowsSDK -ne '10.0.26100.0' -or ($info.Imports -join ',') -ne 'KERNEL32.dll' -or
+        (Get-Digest 'native/vendor.sha256') -ne $vendorPin -or $info.Key -ne $key -or
+        (Get-Digest $nativePath) -ne $info.SHA256) {
+        throw 'Unexpected native bridge build, inputs, toolchain or imports.'
+    }
+    return $info
 }
 
 function Get-EntryDigest([IO.Compression.ZipArchiveEntry]$Entry) {
@@ -164,11 +186,52 @@ function Assert-Archive([string]$Path, [hashtable]$Expected) {
     } finally { $zip.Dispose() }
 }
 
-function Write-ComponentInventory {
+function New-ComponentInventory([string]$ZipSHA256) {
     $components = @(
         @{
             type='library'; name='LilierAudio.Core'; version=$version; 'bom-ref'='core'
             hashes=@(@{alg='SHA-256'; content=$expected['LilierAudio.Core.dll'].SHA256})
+        }
+        @{
+            type='library'; name=$nativeName; version=$version; 'bom-ref'='ogg-bridge'
+            description='Local x64 bridge. The two Xiph components and release CRT are linked into this DLL.'
+            hashes=@(@{alg='SHA-256'; content=$expected[$nativeName].SHA256})
+            properties=@(
+                @{name='lilier:source'; value='native/ogg_bridge.c'}
+                @{name='lilier:sourceSHA256'; value=Get-Digest 'native/ogg_bridge.c'}
+                @{name='lilier:vendorManifestSHA256'; value=$vendorPin}
+                @{name='lilier:compiler'; value="MSVC $($nativeBuild.Compiler) /MT"}
+                @{name='lilier:imports'; value=($nativeBuild.Imports -join ',')}
+            )
+        }
+        foreach ($lib in $xiph) {
+            $slug = "$($lib.Name)-$($lib.Version)"
+            @{
+                type='library'; name=$lib.Name; version=$lib.Version; 'bom-ref'=$lib.Id
+                publisher='Xiph.org Foundation'
+                licenses=@(@{license=@{id='BSD-3-Clause'}})
+                properties=@(@{name='lilier:source';value="native/vendor/$slug"})
+                externalReferences=@(
+                    @{type='vcs'; url="https://github.com/xiph/$($lib.Id)/tree/v$($lib.Version)"}
+                    @{
+                        type='source-distribution'; url="https://downloads.xiph.org/releases/$($lib.Id)/$slug.zip"
+                        hashes=@(@{alg='SHA-256';content=$lib.SHA256})
+                    }
+                )
+            }
+        }
+        @{
+            type='library'; name='Microsoft Visual C++ CRT'; version=$nativeBuild.Toolset; 'bom-ref'='msvc-crt'
+            publisher='Microsoft'
+            description='Static release CRT startup and VCRuntime from the x64 MSVC v143 toolset.'
+            licenses=@(@{license=@{name='Microsoft Visual Studio license terms';url='https://visualstudio.microsoft.com/license-terms/'}})
+            externalReferences=@(@{type='documentation'; url='https://learn.microsoft.com/en-us/cpp/c-runtime-library/crt-library-features?view=msvc-170'})
+        }
+        @{
+            type='library'; name='Microsoft Universal CRT'; version=$nativeBuild.WindowsSDK; 'bom-ref'='windows-ucrt'
+            publisher='Microsoft'
+            description='Static release UCRT from the x64 Windows SDK.'
+            licenses=@(@{license=@{name='Microsoft Windows SDK';url='https://learn.microsoft.com/en-us/legal/windows-sdk/license'}})
         }
         foreach ($id in $coreId, $desktopId, $hostId) {
             $licenseNames = @(@{license=@{id='MIT'}})
@@ -196,19 +259,37 @@ function Write-ComponentInventory {
             timestamp=[DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
             component=@{
                 type='application'; name='Lilier Audio'; 'bom-ref'='app'; version=$version
-                hashes=@(@{alg='SHA-256'; content=Get-Digest "$output/$archiveName"})
+                hashes=@(@{alg='SHA-256'; content=$ZipSHA256})
             }
         }
         components=$components
         dependencies=@(
             @{ref='app'; dependsOn=@('core',$desktopId,$hostId,$coreId)}
-            @{ref='core'; dependsOn=@($coreId)}
+            @{ref='core'; dependsOn=@($coreId,'ogg-bridge')}
+            @{ref='ogg-bridge'; dependsOn=@('ogg','vorbis','msvc-crt','windows-ucrt')}
+            @{ref='vorbis'; dependsOn=@('ogg')}
+            @{ref='ogg'; dependsOn=@()}
+            @{ref='msvc-crt'; dependsOn=@('windows-ucrt')}
+            @{ref='windows-ucrt'; dependsOn=@()}
             @{ref=$desktopId; dependsOn=@($coreId)}
             @{ref=$hostId; dependsOn=@($coreId)}
             @{ref=$coreId; dependsOn=@()}
         )
+        vulnerabilities=@(
+            foreach ($id in 'CVE-2026-137078','CVE-2026-137079') {
+                @{
+                    id=$id
+                    source=@{name='Debian Security Tracker';url="https://security-tracker.debian.org/tracker/$id"}
+                    affects=@(@{ref='vorbis'})
+                    analysis=@{
+                        state='not_affected'; justification='code_not_present'
+                        detail='This build excludes lib/vorbisfile.c and the vorbisfile API. Applies only to this compiled subset.'
+                    }
+                }
+            }
+        )
     }
-    $bill | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath "$output/SBOM.cdx.json"
+    return $bill
 }
 
 Push-Location $projectDir
@@ -296,12 +377,19 @@ try {
     $output = Join-Path $scratch 'output'
     $archiveName = "LilierAudio-v$version-win-x64-portable.zip"
     New-Item -ItemType Directory -Path $output | Out-Null
+    # Rebuild before managed compilation so a previous native artifact cannot be reused as the baseline.
+    & "$PSScriptRoot/build-ogg.ps1" -Force
+    $nativeBuild = Read-VerifiedNativeBuild
     dotnet build LilierAudio.slnx -c Release --no-restore --no-incremental -p:DebugType=None -warnaserror
+    if ((Get-Digest "src/LilierAudio.App/bin/Release/net10.0-windows/win-x64/$nativeName") -ne $nativeBuild.SHA256) {
+        throw 'Application build does not contain the verified native bridge.'
+    }
     dotnet tests/LilierAudio.Tests/bin/Release/net10.0-windows/LilierAudio.Tests.dll
     dotnet tests/CaptureProbe/bin/Release/net10.0-windows/CaptureProbe.dll --synthetic
     dotnet tests/MediaProbe/bin/Release/net10.0-windows/MediaProbe.dll
     dotnet publish src/LilierAudio.App/LilierAudio.App.csproj -c Release --no-build --no-restore -p:DebugType=None -o $publish
     Test-AppHost
+    if ((Read-VerifiedNativeBuild).SHA256 -ne $nativeBuild.SHA256) { throw 'Native bridge changed during build or test.' }
     $deps = Get-Content -Raw -LiteralPath "$publish/LilierAudio.deps.json" | ConvertFrom-Json -AsHashtable
     $ids = @("LilierAudio/$version","LilierAudio.Core/$version","runtimepack.$coreId/$runtime","runtimepack.$desktopId/$runtime")
     if (Compare-Object $ids @($deps.libraries.Keys)) { throw 'Unexpected application dependency manifest.' }
@@ -311,6 +399,7 @@ try {
         throw 'Unexpected framework versions or non-self-contained build.'
     }
     $ownFiles = @{
+        $nativeName=$nativePath
         'LilierAudio.Core.dll'='src/LilierAudio.Core/obj/Release/net10.0-windows/LilierAudio.Core.dll'
         'LilierAudio.dll'='src/LilierAudio.App/obj/Release/net10.0-windows/win-x64/LilierAudio.dll'
         'LilierAudio.exe'="$scratch/check.exe"
@@ -319,11 +408,16 @@ try {
     }
     foreach ($name in $ownFiles.Keys) {
         $source = if ($name -eq 'LilierAudio.exe') { "$hostId/$runtime + LilierAudio/$version" } else { "LilierAudio/$version" }
+        if ($name -eq $nativeName) {
+            $source = "LilierAudio.Ogg/$version + libogg/1.3.6 + libvorbis/1.3.7 + MSVC CRT/$($nativeBuild.Toolset) + UCRT/$($nativeBuild.WindowsSDK) (static)"
+        }
         $expected[$name] = @{ Source=$source; SHA256=Get-Digest $ownFiles[$name] }
     }
+    if ($expected[$nativeName].SHA256 -ne $nativeBuild.SHA256) { throw 'Native bridge baseline mismatch.' }
     New-Item -ItemType Directory -Path "$publish/licenses" | Out-Null
     foreach ($name in $noticePins.Keys) {
-        $expected["licenses/$name"] = @{ Source='Microsoft / .NET upstream notices'; SHA256=$noticePins[$name] }
+        $source = if ($name -like 'lib*-COPYING.txt') { 'Xiph.org Foundation / BSD-3-Clause' } else { 'Microsoft / .NET upstream notices' }
+        $expected["licenses/$name"] = @{ Source=$source; SHA256=$noticePins[$name] }
         Copy-Item -LiteralPath "licenses/$name" -Destination "$publish/licenses/$name"
     }
     foreach ($name in 'README_ZH.md','THIRD_PARTY_NOTICES.md','ASSET_LICENSE.md') {
@@ -352,13 +446,17 @@ try {
     $rows | Export-Csv -LiteralPath "$output/FILES.csv" -NoTypeInformation
     [IO.Compression.ZipFile]::CreateFromDirectory($publish, "$output/$archiveName")
     Assert-Archive "$output/$archiveName" $expected
-    Write-ComponentInventory
+    New-ComponentInventory (Get-Digest "$output/$archiveName") | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath "$output/SBOM.cdx.json"
     $runtimeBytes = ($rows | Where-Object Source -Like 'Microsoft.*.Runtime.*' | Measure-Object Bytes -Sum).Sum
     @(
         'Local candidate only. No public distribution approval.'
         "UTC: $([DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'))"
         "SDK $sdk / NuGet $nuget / Framework $runtime / win-x64"
         "PackageReference count (direct and transitive, including tests): 0"
+        "Native codec source components: 2 (libogg 1.3.6, libvorbis 1.3.7, BSD-3-Clause). Vendor manifest SHA256: $vendorPin"
+        "Static release CRT: MSVC $($nativeBuild.Toolset), cl $($nativeBuild.Compiler), Windows SDK $($nativeBuild.WindowsSDK) /MT"
+        "$nativeName bytes: $($expected[$nativeName].Bytes) / SHA256: $($nativeBuild.SHA256) / imports: $($nativeBuild.Imports)"
+        'Native CVE review is separate from NuGet. CVE-2026-137078 and CVE-2026-137079 concern vorbisfile.c, excluded from this build.'
         "Runtime bytes (excluding patched apphost): $runtimeBytes"
         "ZIP entries: $($rows.Count) / expanded bytes: $(($rows | Measure-Object Bytes -Sum).Sum)"
         "ZIP bytes: $((Get-Item -LiteralPath "$output/$archiveName").Length)"

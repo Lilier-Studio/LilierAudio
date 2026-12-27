@@ -15,14 +15,14 @@ Extract the complete portable ZIP and run `LilierAudio.exe` as a regular user. T
 | Feature | Local status |
 | --- | --- |
 | WASAPI | System mix or one input endpoint, WAV PCM16/24 or float32, pause, timed recording, recovery, optional memory history |
-| Conversion | WAV, MP3, M4A, ADTS AAC and 16-bit FLAC encode/decode, MP4 audio extraction subject to Windows codecs |
+| Conversion | WAV, MP3, M4A, ADTS AAC, Ogg Vorbis and 16-bit FLAC encode/decode, MP4 audio extraction subject to Windows codecs |
 | Editing | Zoom, selection, silence detection, trim, gain protection, peak normalization, fades, loop audition, split and join |
-| Limitations | No per-process recording, multitrack mixing, LUFS or Ogg export. Very short lossy files can fail the system codec check. |
+| Limitations | No per-process recording, multitrack mixing, LUFS or Opus export. Ogg Vorbis supports one logical stream. Very short lossy files can fail the system codec check. |
 | Platform | Tested on Windows 10 build 19045 x64. Check the [current .NET support matrix](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md#windows). Windows 11 and clean-machine testing remain outstanding. |
 
 ## Build and test
 
-Use the exact Windows x64 SDK in global.json, PowerShell 7.4+ and Git. The source tree contains no external PackageReferences. Framework runtime packs are resolved at pinned versions. Use a trusted network for the initial restore and advisory checks.
+Use the exact Windows x64 SDK in global.json, PowerShell 7.4+ on PATH, Git, Visual Studio 2022 C++ Build Tools (MSVC 14.44.x) and Windows SDK 10.0.26100.0. The build compiles the [included Xiph sources](docs/OGG_REVIEW.md) locally. The source tree contains no external PackageReferences. Framework runtime packs are resolved at pinned versions. Use a trusted network for the initial restore and advisory checks.
 
 ```powershell
 . ./scripts/env.ps1

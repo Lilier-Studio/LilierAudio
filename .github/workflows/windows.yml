@@ -31,5 +31,7 @@ jobs:
           Invoke-WebRequest -Uri $url -OutFile .work/sdk.zip -MaximumRetryCount 2 -RetryIntervalSec 5
           if ((Get-FileHash .work/sdk.zip -Algorithm SHA512).Hash -ne $expected) { throw 'SDK digest mismatch.' }
           [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path .work/sdk.zip).Path, "$PWD/.work/dotnet")
-      - name: Locked restore, advisory checks, Release tests, package and inspect ZIP
+      # package.ps1 forces the native build from the vendored C sources
+      # with the runner's VS 2022 MSVC v143 and Windows SDK 10.0.26100.0.
+      - name: Locked restore, advisory checks, rebuild Ogg, run tests and verify ZIP
         run: ./scripts/package.ps1

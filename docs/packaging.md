@@ -4,7 +4,7 @@
 
 ## 开发机操作
 
-1. 使用 Windows x64、PowerShell 7.4 以上、Git 和 [微软 .NET SDK 10.0.405 x64 ZIP](https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/sdk-10.0.405-windows-x64-binaries-zip)。用 `Get-FileHash -Algorithm SHA512` 核对 [开工审查](../DEPENDENCY_AUDIT.md) 中的散列，解压到项目下的 `.work/dotnet/`，也可使用 PATH 中的同版本 SDK。不要把 SDK 一起分发。
+1. 使用 Windows x64、PowerShell 7.4 以上、Git 和 [微软 .NET SDK 10.0.405 x64 ZIP](https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/sdk-10.0.405-windows-x64-binaries-zip)。用 `Get-FileHash -Algorithm SHA512` 核对 [开工审查](../DEPENDENCY_AUDIT.md) 中的散列，解压到项目下的 `.work/dotnet/`，也可使用 PATH 中的同版本 SDK。编译 Ogg 模块另需具备许可的 Visual Studio 2022 或相应 Build Tools，含 x64 MSVC v143 14.44 系列和 Windows SDK 10.0.26100.0。脚本不会另装工具。不要把 SDK 或编译器一起分发。
 2. 关闭正在使用本工程 Release 编译输出的应用和测试进程，在项目根目录运行下列命令。默认联网从 NuGet.org 锁定恢复、验证证书并检查已知漏洞，网络或验证失败返回非零退出码。脚本将临时打包目录和 NuGet 缓存隔离在 `.work/`。
 
    ```powershell
@@ -43,7 +43,7 @@ foreach ($line in $lines) {
 
 ## 固定依赖与证据
 
-解决方案中的两个产品工程和四个测试工程均无需额外第三方包。SDK、NuGet、PowerShell 和 Git 均仅在开发端使用。SDK 由 global.json 禁用版本滚动，NuGet 采用 SDK 所带的 7.9.1-rc.57119，脚本核对包括提交标记的完整版本。全部工程使用 packages.lock.json 和 `--locked-mode`，恢复前检查锁文件，恢复后按 project.assets.json 校验只引用已审查的项目。
+解决方案中的两个产品工程和四个测试工程的直接及传递 NuGet PackageReference 数量均为零。格式转换另含两项经批准的第三方原生源码依赖。SDK、编译器、NuGet、PowerShell 和 Git 均仅在开发端使用。SDK 由 global.json 禁用版本滚动，NuGet 采用 SDK 所带的 7.9.1-rc.57119，脚本核对包括提交标记的完整版本。全部工程使用 packages.lock.json 和 `--locked-mode`，恢复前检查锁文件，恢复后按 project.assets.json 校验只引用已审查的项目。
 
 框架隐式下载项在 project.assets.json 的 downloadDependencies 中列出，不能只看 packages.lock.json。下列微软包固定 10.0.16。三份下载包在 scripts/package.ps1 中各自锁定整个 nupkg 的 SHA512，并由 `dotnet nuget verify --all` 核验签名。SDK 内宿主模板另锁 SHA256。
 
@@ -56,13 +56,20 @@ foreach ($line in $lines) {
 
 上游微软 Windows 二进制的例外条款、版权、源提交和原文见 [第三方声明](../THIRD_PARTY_NOTICES.md)。runtime 与 windowsdesktop 的许可直接提取自签名包，综合声明及条款取自 SDK ZIP，WPF 与 Windows Forms 许可和声明来自各自 v10.0.16 标签。Microsoft-NET-Library.html 保持原始编码。Microsoft-Windows-SDK.html 保留微软官网英文及法文条款正文，去除导航和脚本，把相对链接解析为官方绝对地址。Git 对 licenses 目录禁用换行转换。更新时必须重审权利义务、版本、签名、清单和散列。
 
+## Ogg Vorbis 组件
+
+- [增补审查](OGG_REVIEW.md) 登记了 libogg 1.3.6 与 libvorbis 1.3.7。原始 ZIP 的 SHA256 见 SBOM 的 source-distribution 条目。构建只读取 `native/vendor/` 中列入白名单的源码。两份 Xiph COPYING 原文分别随源码和便携包提供，均为 BSD-3-Clause。
+- [原生构建脚本](../scripts/build-ogg.ps1) 固定 `native/vendor.sha256` 的摘要，逐个核对 72 个文件。编译 23 个上游 C 源文件及本地 `native/ogg_bridge.c`，生成一个 `LilierAudio.Ogg.dll`。打包脚本强制重建并核对生成记录的源码指纹、编译器版本、导入表及二进制散列。应用输出、发布目录和最终 ZIP 的 DLL 必须与此次生成文件的 SHA256 一致。模块只允许直接导入 KERNEL32.dll。
+- 桥接 DLL 采用 [MSVC 发布版 /MT](https://learn.microsoft.com/en-us/cpp/c-runtime-library/crt-library-features?view=msvc-170)，静态链接 MSVC CRT 启动代码、VCRuntime 及 Windows SDK 的 UCRT。SBOM 分别记录工具集和 SDK 版本，首次运行无需再安装 VC++ 运行库。需按实际开发工具版本核对 [Visual Studio 许可](https://visualstudio.microsoft.com/license-terms/)、[可分发代码清单](https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution) 和 [Windows SDK 条款](https://learn.microsoft.com/en-us/legal/windows-sdk/license)。不分发原始 .lib、调试运行库或其他编译工具。根据 [微软部署说明](https://learn.microsoft.com/en-us/cpp/windows/deployment-in-visual-cpp?view=msvc-170)，静态运行库的修复需要重新编译和分发程序。
+- NuGet 漏洞查询不覆盖这些原生组件。SBOM 保留 [CVE-2026-137078](https://security-tracker.debian.org/tracker/CVE-2026-137078) 和 [CVE-2026-137079](https://security-tracker.debian.org/tracker/CVE-2026-137079) 的影响判断，仅针对当前排除了 `lib/vorbisfile.c` 和相应接口的源码子集。不能将此结论推广至完整上游版本或其他漏洞。发版前还需复核上游公告和静态运行库更新。
+
 ## 构建与阻断条件
 
 - [Windows 工作流](../.github/workflows/windows.yml) 仅授权读取内容。唯一引用的 Action 为 GitHub 官方 [actions/checkout v7.0.1](https://github.com/actions/checkout/commit/3d3c42e5aac5ba805825da76410c181273ba90b1)，固定已核对的完整提交，© GitHub, Inc. and contributors，[MIT](https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/LICENSE)。它使用托管运行器提供的 Node 24 取源码，不保留凭证。[自身依赖](https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/package-lock.json) 仅供该 Action 使用。项目开发和程序运行均不需要安装 Node。工作流从微软下载固定 SDK，先校验再解压，最后调用同一打包脚本，无自动上传步骤。
 - Git 检查覆盖可见分支和标签的完整历史与暂存区，扫描录音、私钥、用户配置、构建产物等文件名，以及文本中的常见密钥模式和用户路径。浅克隆拒绝打包。没有 .git 的本地源码副本允许内部复现并标注未检查历史，CI 要求具有历史。自动检查有漏报可能，外发前须人工复核提交者信息、图像、敏感资料及授权。出现疑点时报告负责人，禁止擅自重写历史。
 - 在线模式启用 [NuGetAudit](https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages) 的全部传递项，并将恢复警告按错误处理。对四个隐式框架及宿主 ID 另外读取 NuGet 的 [VulnerabilityInfo 索引及全部数据页](https://learn.microsoft.com/en-us/nuget/api/vulnerability-info)，使用同一 SDK 中 NuGet.Versioning 的版本区间规则判断。不可访问或命中任何已知区间即停止。该结果不涵盖操作系统、系统编解码器和整个工具链的所有安全问题。
 - Release 从头编译，不附调试符号。运行 LilierAudio.Tests、CaptureProbe 的 `--synthetic` 模式及 MediaProbe，跳过的编解码参数单独列出。WindowProbe 仅编译。实机录音和界面截图单独记录。所有测试、脚本与生成的音频都不进入 ZIP。
-- 按签名包内部 RuntimeList.xml 枚举部署目标，并直接从 nupkg 计算每项 SHA256。395 个运行时文件合计 146,202,160 字节，不含经 SDK 写入资源的应用宿主。逐一对比编译输出，使用同一 SDK 和固定模板独立再生成宿主并逐字节核对散列。校验应用 deps.json、runtimeconfig.json、11 份许可和声明。只添加明确指定的三份项目文档，核对所有其余文件，拒绝未知项、缺件、重解析点和可疑私密内容。
+- 按签名包内部 RuntimeList.xml 枚举部署目标，并直接从 nupkg 计算每项 SHA256。395 个 .NET 运行时文件合计 146,202,160 字节，另计应用宿主和原生 Ogg 模块。逐一对比编译输出，使用同一 SDK 和固定模板独立再生成宿主并核对散列。校验应用 deps.json、runtimeconfig.json、13 份许可和声明。只添加明确指定的三份项目文档，核对所有其余文件，拒绝未知项、缺件、重解析点和可疑私密内容。
 - 压缩后重新打开 ZIP，核对路径、重复项、大小和 SHA256。写入 dist 后再次校验 ZIP。清单与 SBOM 在压缩包旁单独交付。文件时间、审计时间与 SBOM 序号会变化，复核不同构建时应以逐文件清单及源码提交为准。
 
 本地检查无法替代 GitHub 托管环境、干净 Windows 和真实设备验收。正式发布还需负责人确认开源及品牌范围、微软分发条款、专利风险和公开操作。

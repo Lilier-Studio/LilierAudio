@@ -45,19 +45,21 @@ public partial class MainWindow
     readonly ObservableCollection<Job> jobs = [];
     readonly List<string> available = [".wav"];
     string outputDir = "";
-    string[] missing = [];
+    internal const string OggLabel = "OGG · Vorbis";
     int[] rates = [0], qualities = [0];
     bool loadingJobs, probing, resetting;
     int settingsVersion;
     readonly Dictionary<string, int> preferredQuality = [];
     CancellationTokenSource? conversion;
     string TargetFormat => Format.SelectedIndex >= 0 ? available[Format.SelectedIndex] : ".wav";
+    static string QueueTarget(string ext) => ext == ".ogg" ? OggLabel : ext[1..].ToUpperInvariant();
     static string FormatLabel(string ext) => ext switch
     {
         ".mp3" => "MP3",
         ".aac" => "AAC    ·    ADTS",
         ".m4a" => "M4A    ·    AAC",
         ".flac" => "FLAC    ·    16 bit",
+        ".ogg" => OggLabel,
         _ => "WAV    ·    PCM / Float"
     };
 
@@ -67,34 +69,33 @@ public partial class MainWindow
         Format.ItemsSource = new[] { FormatLabel(".wav") };
         Format.SelectedIndex = 0;
         CountLabel.Text = "0 个文件";
-        FormatHint.Text = "正在检测本机系统编码器…";
+        FormatHint.Text = "正在检测系统编码器及本地 Vorbis 组件…";
         SettingsButton.IsEnabled = false;
     }
 
     async Task DetectFormats()
     {
-        try
+        var absent = new List<string>();
+        foreach (string ext in new[] { ".mp3", ".m4a", ".aac", ".flac", ".ogg" })
         {
-            var absent = new List<string>();
-            foreach (string ext in new[] { ".mp3", ".m4a", ".aac", ".flac" })
+            // A missing Windows media feature must not disable the local Vorbis path.
+            bool ok = false;
+            try
             {
-                bool ok = await Task.Run(() =>
+                ok = await Task.Run(() =>
                     new[] { (48000, 2), (44100, 2), (48000, 1), (44100, 1) }
                     .Any(p => Core.Media.Bitrates(ext, p.Item1, p.Item2).Length > 0));
-                if (ok) available.Add(ext);
-                else absent.Add(ext[1..].ToUpperInvariant());
             }
-            missing = [.. absent];
-            FormatHint.Text = missing.Length > 0 ? $"不可用：{string.Join("、", missing)}。请检查系统媒体组件。" :
-                "同名自动编号。MP4 可提取首条音轨。";
+            catch (Exception ex) { App.Fault("codec-probe", ex); }
+            if (ok) available.Add(ext);
+            else if (ext != ".ogg") absent.Add(ext[1..].ToUpperInvariant());
         }
-        catch (Exception ex) { Fail("codec-probe", ex); FormatHint.Text = "系统编码器检测失败，仍可使用 WAV。"; }
-        finally
-        {
-            FormatPanel.IsEnabled = SettingsButton.IsEnabled = true;
-            Format.ItemsSource = available.Select(FormatLabel).ToArray();
-            Format.SelectedIndex = Math.Max(0, available.IndexOf(prefs.DefaultFormat));
-        }
+        string hint = absent.Count > 0 ? $"系统媒体组件未提供 {string.Join("、", absent)} 编码。" : "";
+        if (!available.Contains(".ogg")) hint += "本地 Vorbis 组件不可用。";
+        FormatHint.Text = hint.Length > 0 ? hint : "同名自动编号。MP4 可提取首条音轨。";
+        FormatPanel.IsEnabled = SettingsButton.IsEnabled = true;
+        Format.ItemsSource = available.Select(FormatLabel).ToArray();
+        Format.SelectedIndex = Math.Max(0, available.IndexOf(prefs.DefaultFormat));
     }
 
     void FormatChanged(object sender, RoutedEventArgs e)
@@ -107,13 +108,14 @@ public partial class MainWindow
             ".mp3" => [0, 32000, 44100, 48000],
             ".aac" or ".m4a" => [0, 44100, 48000],
             ".flac" => [0, 44100, 48000, 88200, 96000, 192000],
+            ".ogg" => [0, 8000, 16000, 22050, 32000, 44100, 48000],
             _ => [0, 8000, 16000, 22050, 32000, 44100, 48000, 88200, 96000, 192000]
         };
         SampleRate.ItemsSource = rates.Select(r => r == 0 ? "保持原始" : $"{r} Hz").ToArray();
         SampleRate.SelectedIndex = 0;
         foreach (var job in jobs)
         {
-            job.Target = ext[1..].ToUpperInvariant();
+            job.Target = QueueTarget(ext);
             if (job.Rate > 0) job.Report("等待", 0, job.Name);
             else job.Report(job.State, job.Percent, job.Detail, true);
         }
@@ -142,7 +144,12 @@ public partial class MainWindow
             }
             else
             {
-                QualityTitle.Text = ext == ".flac" ? "编码精度" : "音频码率";
+                QualityTitle.Text = ext switch
+                {
+                    ".flac" => "编码精度",
+                    ".ogg" => "名义码率 · VBR",
+                    _ => "音频码率"
+                };
                 CodecInfo.Text = "正在检测可用参数…";
                 var matrix = jobs.Where(j => j.Rate > 0)
                     .Select(j => (r: rate == 0 ? j.Rate : rate, c: channel == 0 ? j.Channels : channel))
@@ -156,6 +163,7 @@ public partial class MainWindow
                 Quality.IsEnabled = qualities.Length > 1;
                 CodecInfo.Text = probes.Any(p => p.Length == 0) ?
                     "部分文件不支持原始参数。可指定 44.1 / 48 kHz 和立体声后重试。" :
+                    ext == ".ogg" ? "本地 Vorbis 编码。实际码率随音频内容变化，重复有损转换会降低音质。" :
                     lossless ? "系统编码器输入为 16 bit，较高位深会量化。" : "只列出队列中各文件共同支持的码率。重复有损编码会损失音质。";
             }
             int requested = preferredQuality.GetValueOrDefault(ext);
@@ -204,7 +212,7 @@ public partial class MainWindow
             foreach (string path in paths)
             {
                 if (exiting) break;
-                var job = new Job(path) { Target = TargetFormat[1..].ToUpperInvariant() };
+                var job = new Job(path) { Target = QueueTarget(TargetFormat) };
                 jobs.Add(job);
                 DropHint.Visibility = Visibility.Collapsed;
                 Queue.SelectedItem = job;
@@ -304,7 +312,9 @@ public partial class MainWindow
                     }));
                     string state = result.Copied ? "已直接复制" : join ? "已拼接" : "已转换";
                     if (result.Overload > 0) state += " · 超峰";
-                    string quality = result.Kbps > 0 ? $"   ·   {result.Kbps} kbps" : result.Bits > 0 ? $"   ·   {result.Bits} bit" : "";
+                    string quality = options.Extension == ".ogg" && result.Kbps > 0
+                        ? $"   ·   名义 {result.Kbps} kbps · VBR"
+                        : result.Kbps > 0 ? $"   ·   {result.Kbps} kbps" : result.Bits > 0 ? $"   ·   {result.Bits} bit" : "";
                     foreach (var j in group) j.Report(state, 100, $"{state}   ·   {result.Rate} Hz   ·   {result.Channels} 声道{quality}\n{result.Path}");
                     success += group.Length;
                     AddHistory(result.Path);

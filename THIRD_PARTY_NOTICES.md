@@ -25,6 +25,15 @@ Windows x64 应用包含 .NET 10.0.16 的基础运行时、WPF 桌面运行时�
 
 以上微软可分发代码仅随提供实质功能的 Windows 应用提供。请保留全部声明。公开分发前，负责人需核对分发者和外部用户接受同等保护条款的安排、版权展示、赔偿义务、出口及隐私要求。软件未获得微软背书。应用无自设遥测。Windows 错误报告等系统功能受系统策略和 [Microsoft 隐私声明](https://privacy.microsoft.com/privacystatement) 约束。
 
+## Ogg Vorbis
+
+本地模块 `LilierAudio.Ogg.dll` 静态链接以下两个 Xiph 上游组件的选定源码。用户端无需额外安装。两份 BSD-3-Clause 原文随包保留，包含许可条件和免责声明。请勿暗示上游为本应用背书。
+
+- [libogg 1.3.6](https://github.com/xiph/ogg/tree/v1.3.6)，Copyright (c) 2002, Xiph.org Foundation。[COPYING](licenses/libogg-1.3.6-COPYING.txt)
+- [libvorbis 1.3.7](https://github.com/xiph/vorbis/tree/v1.3.7)，Copyright (c) 2002-2020 Xiph.org Foundation。包括 vorbisenc，排除 vorbisfile。[COPYING](licenses/libvorbis-1.3.7-COPYING.txt)
+
+该模块使用微软 MSVC v143 的发行版静态 C 运行库和 Windows SDK UCRT。对外分发需另行核对 [Visual Studio 条款](https://visualstudio.microsoft.com/license-terms/)、[再分发清单](https://learn.microsoft.com/visualstudio/releases/2022/redistribution) 和 [Windows SDK 条款](licenses/Microsoft-Windows-SDK.html)。静态组件更新需要重新构建。
+
 ## 由操作系统提供
 
-通过 Windows API 使用 WASAPI、MMDevice、COM、Media Foundation、系统编解码器、窗口和声音播放服务。以上组件由用户的 Windows 安装和维护，遵循其 [系统许可](https://www.microsoft.com/useterms)。不复制系统目录中的 DLL，不内置独立编解码器或驱动。编码能力和可用格式取决于设备及系统组件。用户应确保有权录制、处理和分发所用内容，使用本程序不授予他人内容的权利或单独的编解码专利许可。
+通过 Windows API 使用 WASAPI、MMDevice、COM、Media Foundation、系统编解码器、窗口和声音播放服务。以上组件由用户的 Windows 安装和维护，遵循其 [系统许可](https://www.microsoft.com/useterms)。不复制系统目录中的 DLL，不捆绑驱动。MP3、AAC、M4A 和 FLAC 的可用性取决于系统组件。用户应确保有权录制、处理和分发所用内容，使用本程序不授予他人内容的权利或单独的编解码专利许可。

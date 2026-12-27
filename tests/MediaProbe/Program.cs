@@ -1,4 +1,5 @@
 using LilierAudio.Core;
+using System.Buffers.Binary;
 using System.Diagnostics;
 
 var timer = Stopwatch.StartNew();
@@ -54,11 +55,12 @@ try
         }
         return failed == 0 ? 0 : 1;
     }
-    foreach (string ext in new[] { ".mp3", ".m4a", ".aac", ".flac" })
+    foreach (string ext in args.Contains("--ogg") ? new[] { ".ogg" } : [".mp3", ".m4a", ".aac", ".flac", ".ogg"])
     foreach (int rate in ext switch
     {
         ".mp3" => new[] { 32000, 44100, 48000 },
         ".flac" => [8000, 16000, 22050, 32000, 44100, 48000, 88200, 96000, 192000],
+        ".ogg" => [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000],
         _ => [44100, 48000]
     })
     foreach (int channels in new[] { 1, 2 })
@@ -67,6 +69,12 @@ try
         string detail = $"{ext} / {rate} Hz / {channels} ch";
         if (list.Length == 0)
         {
+            if (ext == ".ogg")
+            {
+                Console.WriteLine($"FAIL {detail} {Media.UnavailableReason(ext, rate, channels)}");
+                failed++;
+                continue;
+            }
             Console.WriteLine($"SKIP {detail} {Media.UnavailableReason(ext, rate, channels)}");
             skipped++;
             continue;
@@ -115,7 +123,19 @@ void RoundTrip(string ext, int rate, int channels, int kbps)
 
     long bytes = new FileInfo(path).Length;
     Assert(bytes > 32, "empty output");
-    if (kbps != 0)
+    if (ext == ".ogg")
+    {
+        // Check the actual Vorbis identification packet, independently of the decoder.
+        // VBR sizes vary with signal complexity and cannot verify nominal bitrate.
+        using var stream = File.OpenRead(path);
+        Span<byte> header = stackalloc byte[58];
+        stream.ReadExactly(header);
+        Assert(header[..4].SequenceEqual("OggS"u8) && header[5] == 2 && header[26] == 1 && header[27] == 30
+            && header[28..35].SequenceEqual("\u0001vorbis"u8), "not Ogg Vorbis");
+        Assert(header[39] == channels && BinaryPrimitives.ReadInt32LittleEndian(header[40..]) == rate &&
+            BinaryPrimitives.ReadInt32LittleEndian(header[48..]) == kbps * 1000, "wrong Ogg Vorbis header parameters");
+    }
+    else if (kbps != 0)
     {
         double measured = bytes * 8.0 / 2 / 1000;
         Assert(measured > kbps * 0.77 && measured < kbps * 1.24, $"unexpected size {measured:F1} kbps including headers");
@@ -136,6 +156,7 @@ void RoundTrip(string ext, int rate, int channels, int kbps)
         Assert(decoded.Count < 4 * rate * channels, "unexpected decoded length");
     }
     int frames = decoded.Count / channels;
+    if (ext == ".ogg") Assert(frames == 2 * rate && reader.Frames == frames, "inexact Ogg Vorbis duration");
     Assert(Math.Abs(frames - 2 * rate) <= rate * 0.12, $"decoded {frames} frames");
     if (ext == ".flac") Assert(input.SequenceEqual(decoded), $"FLAC PCM mismatch, {frames} frames");
 

@@ -1,4 +1,5 @@
 * text=auto eol=lf
 /licenses/** -text -diff
+/native/vendor/** -text -diff
 *.png binary
 *.ico binary

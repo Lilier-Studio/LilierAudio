@@ -34,8 +34,10 @@ static class WindowProbe
     }
 
     static readonly string Output = Path.GetFullPath(".work/window-checks");
+    static readonly bool Ogg = Environment.GetCommandLineArgs().Contains("--ogg");
     static async Task Shot(Window window, string name)
     {
+        if (Ogg) name += "-ogg";
         await Task.Delay(180);
         await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
         window.UpdateLayout();
@@ -115,15 +117,52 @@ static class WindowProbe
         w.Channel.SelectedIndex = 1;
         if (w.Quality.SelectedIndex != 1) throw new Exception("The manually selected bit depth was lost.");
         w.Channel.SelectedIndex = 0;
-        if (w.Format.Items.Count > 1) w.Format.SelectedIndex = 1;
+        if (Ogg)
+        {
+            int index = w.Format.Items.IndexOf("OGG · Vorbis");
+            if (index < 0) throw new Exception("Vorbis was not offered in the conversion UI.");
+            w.Format.SelectedIndex = index;
+            await Wait(() => w.ConvertButton.IsEnabled && w.Quality.IsEnabled);
+            string[] expected = ["保持原始", "8000 Hz", "16000 Hz", "22050 Hz", "32000 Hz", "44100 Hz", "48000 Hz"];
+            if (!w.SampleRate.Items.Cast<string>().SequenceEqual(expected) ||
+                !w.QualityTitle.Text.Contains("名义") || !w.CodecInfo.Text.Contains("本地 Vorbis"))
+                throw new Exception("Incorrect Vorbis controls.");
+            int bitrate = w.Quality.Items.IndexOf("192 kbps");
+            w.Quality.SelectedIndex = bitrate >= 0 ? bitrate : 1;
+        }
+        else if (w.Format.Items.Count > 1) w.Format.SelectedIndex = 1;
         await Wait(() => w.ConvertButton.IsEnabled);
         w.ConvertButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Wait(() => w.QueueSummary.Text.Contains("成功"));
         Console.WriteLine("Queue: " + w.QueueSummary.Text);
         if (!w.QueueSummary.Text.Contains("成功 3")) throw new Exception(w.QueueDetail.Text);
+        if (Ogg)
+        {
+            foreach (var job in w.Queue.Items.Cast<Job>())
+            {
+                if (job.Target != "OGG · Vorbis" || job.Percent != 100 || !job.Detail.Contains("VBR") ||
+                    !job.Detail.Contains("名义") || job.Detail.Contains(" bit"))
+                    throw new Exception("Inaccurate OGG result in queue.");
+                string path = Path.ChangeExtension(job.File, ".ogg");
+                var header = new byte[64];
+                using (var stream = File.OpenRead(path)) stream.ReadExactly(header);
+                if (!header.AsSpan().StartsWith("OggS"u8) || header.AsSpan().IndexOf("\u0001vorbis"u8) < 0)
+                    throw new InvalidDataException("Expected Ogg container and Vorbis identification packet.");
+                using var decoder = Conversion.Open(path);
+                if (decoder.Rate != rate || decoder.Channels != 2 || decoder.Read(new float[2048]) <= 0)
+                    throw new InvalidDataException("Failed to reopen converted Ogg Vorbis audio.");
+            }
+            Console.WriteLine("Three Ogg Vorbis outputs identified and decoded.");
+        }
         w.QueueDetail.Text = w.QueueDetail.Text.Replace(folder, "音频样本");
         await Shot(w, "convert");
         w.EditTab.IsChecked = true;
+        if (Ogg)
+        {
+            await w.LoadEditor(Path.ChangeExtension(paths[0], ".ogg"));
+            if (!w.Export.IsEnabled || !w.EditTitle.Text.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase))
+                throw new Exception("OGG could not be loaded in the editor.");
+        }
         await w.LoadEditor(paths[0]);
         if (!w.Export.IsEnabled) throw new Exception(w.Message.Text);
         w.DetectButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -150,7 +189,10 @@ static class WindowProbe
         w.From.Text = "00:01.120";
         w.Until.Text = "00:11.650";
         Console.WriteLine("Silence, selection, preview, loop and zoom checks passed.");
-        var settings = new SettingsWindow(preferences, ["WAV"]) { Owner = w };
+        if (Ogg) preferences.DefaultFormat = ".ogg";
+        var settings = new SettingsWindow(preferences, Ogg ? ["WAV", "OGG"] : ["WAV"]) { Owner = w };
+        if (Ogg && (string)settings.Format.SelectedItem != "OGG · Vorbis")
+            throw new Exception("Vorbis default preference was not restored.");
         settings.Location.Text = "音频样本";
         settings.Show();
         await Shot(settings, "settings");
@@ -211,7 +253,7 @@ static class WindowProbe
         await Wait(() => !w.IsVisible);
         foreach (string file in paths) {
             File.Delete(file);
-            File.Delete(Path.ChangeExtension(file, ".mp3"));
+            File.Delete(Path.ChangeExtension(file, Ogg ? ".ogg" : ".mp3"));
         }
         if (!Directory.EnumerateFileSystemEntries(folder).Any())
         {

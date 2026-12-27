@@ -312,11 +312,12 @@ try
         Throws<OperationCanceledException>(() => new Editor(path, cancel.Token).Dispose());
     });
 
-    foreach (string ext in new[] { ".mp3", ".m4a", ".aac", ".flac" })
+    foreach (string ext in new[] { ".mp3", ".m4a", ".aac", ".flac", ".ogg" })
     {
         var rates = Media.Bitrates(ext, 48000, 2);
         if (rates.Length == 0)
         {
+            if (ext == ".ogg") throw new InvalidOperationException(Media.UnavailableReason(ext, 48000, 2));
             Console.WriteLine($"SKIP {ext} {Media.UnavailableReason(ext, 48000, 2)}");
             skipped++;
             continue;
@@ -335,6 +336,7 @@ try
             try { using var probe = Conversion.Open(disguised); readable = true; }
             catch (IOException e) when ((uint)e.HResult == 0xC00D36C4)
             { Console.WriteLine($"  {ext} mislabeled input rejected by container parser"); }
+            catch (InvalidDataException) when (ext == ".ogg") { }
             if (readable) Require(!ConvertFile(disguised, new(ext)).Copied);
             var copy = ConvertFile(encoded.Path, new(ext));
             Require(copy.Copied && File.ReadAllBytes(copy.Path).SequenceEqual(File.ReadAllBytes(encoded.Path)));
@@ -372,6 +374,39 @@ try
             Throws<OperationCanceledException>(() => Conversion.Run([source], root.FullName, target, cts.Token, _ => cts.Cancel()));
         });
     }
+    Test("OGG transcode, resample, mono downmix and exact frame counts", () =>
+    {
+        var input = Save("小音效 🎙", Sine(48000, 24000, 900, 0.25, 2), 48000, 2);
+        var single = ConvertFile(input, new(".ogg", 44100, 1));
+        Require(single.Frames == 22050 && single.Kbps > 0 && single.Bits == 0 && !single.Copied);
+        var stereo = ConvertFile(single.Path, new(".OGG", 48000, 2, Kbps: 128));
+        Require(stereo.Frames == 24000 && stereo.Kbps == 128 && !stereo.Copied);
+        var back = ConvertFile(stereo.Path, new());
+        Require(back.Rate == 48000 && back.Channels == 2 && back.Frames == 24000);
+        foreach (int n in new[] { 1, 4, 1024, 4097 })
+        {
+            var tiny = Save("极短 " + n, Sine(44100, n, 440, .25), 44100);
+            var ogg = ConvertFile(tiny, new(".ogg"));
+            Require(ConvertFile(ogg.Path, new()).Frames == n);
+        }
+    });
+    Test("OGG refuses damaged or chained audio before direct copy or decoding", () =>
+    {
+        var input = Save("损坏测试", Sine(48000, 48000 * 8, 440, 0.25, 2), 48000, 2);
+        var encoded = ConvertFile(input, new(".ogg"));
+        var good = File.ReadAllBytes(encoded.Path);
+        var damaged = good.ToArray();
+        damaged[damaged.Length / 2] ^= 1;
+        foreach (var bytes in new byte[][] { good[..^1], damaged, [.. good, .. good] })
+        {
+            string bad = Local("损坏.ogg");
+            File.WriteAllBytes(bad, bytes);
+            Throws<InvalidDataException>(() => ConvertFile(bad, new(".ogg")));
+            Throws<InvalidDataException>(() => ConvertFile(bad, new()));
+            Require(File.ReadAllBytes(bad).SequenceEqual(bytes));
+            Require(!File.Exists(Local("损坏 (1).ogg")) && !File.Exists(Local("损坏.wav")));
+        }
+    });
     Test("unmodified editor export preserves IEEE float headroom and exact bytes", () =>
     {
         string path = Save("super-unity", [0f, 1.25f, -1.125f, float.Epsilon, .25f]);

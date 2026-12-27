@@ -8,12 +8,14 @@ namespace LilierAudio.App;
 public partial class SettingsWindow : Window
 {
     readonly Preferences prefs;
+    readonly string[] formats;
     public const string Repository = "https://github.com/Lilier-Studio/LilierAudio";
 
     internal SettingsWindow(Preferences prefs, string[] formats)
     {
         InitializeComponent();
         this.prefs = prefs;
+        this.formats = formats;
         var work = SystemParameters.WorkArea;
         if (work.Height > 0 && work.Width > 0 && (Height > work.Height || Width > work.Width))
         {
@@ -26,13 +28,14 @@ public partial class SettingsWindow : Window
         Location.ToolTip = Location.Text;
         Depth.ItemsSource = new[] { "WAV · 16 bit PCM", "WAV · 24 bit PCM", "WAV · 32 bit Float" };
         Depth.SelectedIndex = prefs.Depth;
-        Format.ItemsSource = formats;
+        Format.ItemsSource = formats.Select(f => f == "OGG" ? MainWindow.OggLabel : f).ToArray();
         Format.SelectedIndex = Math.Max(0, Array.IndexOf(formats, prefs.DefaultFormat.TrimStart('.').ToUpperInvariant()));
         Theme.ItemsSource = new[] { "冰蓝深色", "石墨深色" };
         Theme.SelectedIndex = prefs.Theme;
         Remember.IsChecked = prefs.Remember;
         Hotkeys.IsChecked = prefs.GlobalKeys;
-        Platform.Text = $"Windows Build {Environment.OSVersion.Version.Build}   ·   .NET {Environment.Version}   ·   x64   ·   WASAPI / Media Foundation\n" +
+        string local = formats.Contains("OGG") ? " + 本地 Vorbis" : "";
+        Platform.Text = $"Windows {Environment.OSVersion.Version.Build} · .NET {Environment.Version} · x64 · WASAPI / Media Foundation{local}\n" +
             ProcessBoundary();
     }
 
@@ -61,7 +64,7 @@ public partial class SettingsWindow : Window
         prefs.DirectoryPath = Location.Text;
         prefs.Theme = Theme.SelectedIndex;
         prefs.Depth = Depth.SelectedIndex;
-        prefs.DefaultFormat = "." + ((string)Format.SelectedItem).ToLowerInvariant();
+        prefs.DefaultFormat = "." + formats[Format.SelectedIndex].ToLowerInvariant();
         prefs.GlobalKeys = Hotkeys.IsChecked == true;
         prefs.Remember = Remember.IsChecked == true;
         DialogResult = true;

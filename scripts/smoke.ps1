@@ -30,7 +30,7 @@ try {
     $process.Refresh()
     if ($process.HasExited) { throw "EXE exited prematurely. Code $($process.ExitCode)" }
     $modules = @($process.Modules)
-    foreach ($library in 'coreclr.dll','hostfxr.dll','hostpolicy.dll','PresentationNative_cor3.dll','wpfgfx_cor3.dll') {
+    foreach ($library in 'coreclr.dll','hostfxr.dll','hostpolicy.dll','PresentationNative_cor3.dll','wpfgfx_cor3.dll','LilierAudio.Ogg.dll') {
         $loaded = @($modules | Where-Object ModuleName -eq $library)
         if (!$loaded -or $loaded[0].FileName -ne (Join-Path $folder $library)) {
             throw "Missing or external runtime: $library"

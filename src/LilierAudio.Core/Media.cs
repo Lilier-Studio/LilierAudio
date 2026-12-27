@@ -7,16 +7,22 @@ public static class Media
 {
     public static IAudioSource Open(string path)
     {
-        try { return new MediaReader(path); }
+        bool ogg = Path.GetExtension(path).Equals(".ogg", StringComparison.OrdinalIgnoreCase);
+        try
+        {
+            if (ogg && OggNative.IsVorbis(path)) return new OggReader(path);
+            return new MediaReader(path);
+        }
         catch (Exception e) when (MissingComponent(e))
-        { throw new NotSupportedException(MediaNative.Missing, e); }
+        { throw new NotSupportedException(ogg ? OggNative.Missing : MediaNative.Missing, e); }
     }
 
     public static IAudioSink Create(string path, int rate, int channels, int kbps)
     {
-        try { return new MediaWriter(path, rate, channels, kbps); }
+        bool ogg = Path.GetExtension(path).Equals(".ogg", StringComparison.OrdinalIgnoreCase);
+        try { return ogg ? new OggWriter(path, rate, channels, kbps) : new MediaWriter(path, rate, channels, kbps); }
         catch (Exception e) when (MissingComponent(e))
-        { throw new NotSupportedException(MediaNative.Missing, e); }
+        { throw new NotSupportedException(ogg ? OggNative.Missing : MediaNative.Missing, e); }
     }
 
     static bool MissingComponent(Exception error) =>
@@ -40,6 +46,8 @@ public static class Media
                 [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320],
             ".aac" or ".m4a" when rate is 44100 or 48000 => [96, 128, 160, 192],
             ".flac" when rate is >= 8000 and <= 192000 => [0],
+            ".ogg" when rate is 8000 or 11025 or 12000 or 16000 or 22050 or 24000 or 32000 or 44100 or 48000 =>
+                [8, 12, 16, 20, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320],
             _ => []
         };
         if (channels is not (1 or 2) || candidates.Length == 0)
@@ -51,10 +59,10 @@ public static class Media
         {
             // Keep MF running between trials. An advertised MFT may have no usable
             // container on this installation, so also write, finalize and decode.
-            using var session = new MediaNative.Session();
+            using var session = ext == ".ogg" ? null : new MediaNative.Session();
             // Very short runs of silence can compress below the ADTS parser's
             // recognition threshold, in particular on mono streams.
-            float[] tone = new float[16384 * channels];
+            float[] tone = new float[(ext == ".ogg" ? 4096 : 16384) * channels];
             for (int i = 0; i < tone.Length; i++)
                 tone[i] = (float)Math.Sin(Math.Tau * 440 * (i / channels) / rate) * 0.25f;
             foreach (int kbps in candidates)
@@ -74,7 +82,7 @@ public static class Media
                 finally { File.Delete(path); }
             }
         }
-        catch (Exception e) when (MissingComponent(e)) { return new([], MediaNative.Missing); }
+        catch (Exception e) when (MissingComponent(e)) { return new([], ext == ".ogg" ? OggNative.Missing : MediaNative.Missing); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         { return new([], e.Message); }
         return new(success.ToArray(), success.Count > 0 ? "" : reason);
@@ -84,6 +92,7 @@ public static class Media
     // the requested output format. The caller has also opened a decoder.
     internal static bool CanCopy(string path, string ext, IAudioSource? source = null)
     {
+        if (ext == ".ogg") return (source == null || source is OggReader) && OggNative.IsVorbis(path);
         Span<byte> header = stackalloc byte[10];
         using var file = File.OpenRead(path);
         if (file.Length < header.Length) return false;

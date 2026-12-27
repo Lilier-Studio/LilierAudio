@@ -55,7 +55,7 @@ internal sealed class Preferences
                 JsonSerializer.Deserialize<Preferences>(File.ReadAllText(Location)) is { } p)
             {
                 if (!Path.IsPathFullyQualified(p.DirectoryPath)) return new();
-                if (p.DefaultFormat is not (".mp3" or ".m4a" or ".aac" or ".flac" or ".wav")) p.DefaultFormat = ".wav";
+                if (p.DefaultFormat is not (".mp3" or ".m4a" or ".aac" or ".flac" or ".ogg" or ".wav")) p.DefaultFormat = ".wav";
                 p.Depth = Math.Clamp(p.Depth, 0, 2);
                 p.Theme = Math.Clamp(p.Theme, 0, 1);
                 p.Recent = p.Remember ? (p.Recent ?? []).Where(Path.IsPathFullyQualified).Take(30).ToList() : [];
