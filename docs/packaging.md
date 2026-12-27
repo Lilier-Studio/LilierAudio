@@ -19,7 +19,7 @@
 | LilierAudio-v0.1.0-win-x64-portable.zip | 应用、自包含框架、中文说明、品牌范围、第三方声明及上游许可 |
 | FILES.csv | ZIP 内各文件的相对路径、字节数、SHA256 及来源 |
 | SBOM.cdx.json | [CycloneDX 1.6 JSON](https://cyclonedx.org/docs/1.6/json/) 的运行时组件和依赖图，根组件散列为 ZIP 的 SHA256 |
-| AUDIT.txt | UTC 时间、版本、数量、实际体积、Git 历史与已知漏洞检查范围 |
+| AUDIT.txt | UTC 时间、版本、数量、实际体积、内嵌品牌图片 SHA256、Git 历史与已知漏洞检查范围 |
 | SHA256SUMS.txt | 上述四项的 SHA256，与 ZIP 分离以避免自引用 |
 
 本次内部交付在验收记录提交后，另用 `git archive` 导出 LilierAudio-v0.1.0-source.zip，并将源码散列追加到清单。脚本重新打包只生成上表四个散列，如需同时交付源码，应从相应提交重新归档并更新第五个散列。
@@ -56,6 +56,14 @@ foreach ($line in $lines) {
 
 上游微软 Windows 二进制的例外条款、版权、源提交和原文见 [第三方声明](../THIRD_PARTY_NOTICES.md)。runtime 与 windowsdesktop 的许可直接提取自签名包，综合声明及条款取自 SDK ZIP，WPF 与 Windows Forms 许可和声明来自各自 v10.0.16 标签。Microsoft-NET-Library.html 保持原始编码。Microsoft-Windows-SDK.html 保留微软官网英文及法文条款正文，去除导航和脚本，把相对链接解析为官方绝对地址。Git 对 licenses 目录禁用换行转换。更新时必须重审权利义务、版本、签名、清单和散列。
 
+## 启动页与品牌权益
+
+允许按[自研源码修改条件与品牌权益声明](../ASSET_LICENSE.md)修改自研源码。不得修改、删除、跳过、隐藏或替换启动页。关于页面须保留利莉尔文化传媒原有的署名、标识和权益声明。品牌素材仅限在 Lilier Audio 中原样展示。本声明未授予再分发或商业使用许可。
+
+打包前按[品牌资源清单](../assets/brand/README.md)核对四个源文件的 SHA256。发布后，脚本只读检查 `LilierAudio.dll` 的 WPF 资源表，分别核对 `splash.png` 与 `lilier-white.png` 内嵌数据和原图的 SHA256。文件缺失或散列不符都会阻断打包。便携包内没有单独的 PNG，修改条件与品牌权益声明随包保留。
+
+散列检查覆盖图片内容。验收时还需启动便携版，确认启动页实际展示并正常进入主窗口，再打开关于页面核对署名、标识和权益声明。
+
 ## Ogg Vorbis 组件
 
 - [增补审查](OGG_REVIEW.md) 登记了 libogg 1.3.6 与 libvorbis 1.3.7。原始 ZIP 的 SHA256 见 SBOM 的 source-distribution 条目。构建只读取 `native/vendor/` 中列入白名单的源码。两份 Xiph COPYING 原文分别随源码和便携包提供，均为 BSD-3-Clause。
@@ -72,4 +80,4 @@ foreach ($line in $lines) {
 - 按签名包内部 RuntimeList.xml 枚举部署目标，并直接从 nupkg 计算每项 SHA256。395 个 .NET 运行时文件合计 146,202,160 字节，另计应用宿主和原生 Ogg 模块。逐一对比编译输出，使用同一 SDK 和固定模板独立再生成宿主并核对散列。校验应用 deps.json、runtimeconfig.json、13 份许可和声明。只添加明确指定的三份项目文档，核对所有其余文件，拒绝未知项、缺件、重解析点和可疑私密内容。
 - 压缩后重新打开 ZIP，核对路径、重复项、大小和 SHA256。写入 dist 后再次校验 ZIP。清单与 SBOM 在压缩包旁单独交付。文件时间、审计时间与 SBOM 序号会变化，复核不同构建时应以逐文件清单及源码提交为准。
 
-本地检查无法替代 GitHub 托管环境、干净 Windows 和真实设备验收。正式发布还需负责人确认开源及品牌范围、微软分发条款、专利风险和公开操作。
+本地检查无法替代 GitHub 托管环境、干净 Windows 和真实设备验收。正式发布还需负责人确认外部分发授权、微软分发条款、专利风险和公开操作。

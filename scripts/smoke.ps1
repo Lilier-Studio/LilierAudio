@@ -25,8 +25,20 @@ $start.Environment['DOTNET_ROOT_X64'] = $start.Environment['DOTNET_ROOT']
 $start.Environment['DOTNET_MULTILEVEL_LOOKUP'] = '0'
 $process = [Diagnostics.Process]::Start($start)
 try {
-    if (!$process.WaitForInputIdle(20000)) { throw 'No message loop.' }
-    Start-Sleep -Seconds 4
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    $splash = $null
+    $workspace = $null
+    while ($clock.ElapsedMilliseconds -lt 20000) {
+        $process.Refresh()
+        if ($process.HasExited) { throw 'EXE exited during startup.' }
+        $title = $process.MainWindowTitle
+        if ($title -eq 'Lilier Audio · 启动页' -and $null -eq $splash) { $splash = $clock.ElapsedMilliseconds }
+        if ($title -eq 'Lilier Audio') { $workspace = $clock.ElapsedMilliseconds; break }
+        Start-Sleep -Milliseconds 35
+    }
+    if ($null -eq $splash -or $null -eq $workspace) { throw 'Missing splash or main window.' }
+    Write-Host "Observed splash at $splash ms, workspace at $workspace ms."
+    Start-Sleep -Seconds 3
     $process.Refresh()
     if ($process.HasExited) { throw "EXE exited prematurely. Code $($process.ExitCode)" }
     $modules = @($process.Modules)

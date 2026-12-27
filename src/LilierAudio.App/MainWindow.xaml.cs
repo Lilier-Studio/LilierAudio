@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     readonly DispatcherTimer tick = new() { Interval = TimeSpan.FromMilliseconds(70) };
     readonly List<string> recent = [];
     bool ready, exiting, finalClose;
+    Task? preparation;
     string RecordingDir => prefs.DirectoryPath;
 
     public MainWindow() : this(Preferences.Read()) { }
@@ -59,12 +60,17 @@ public partial class MainWindow : Window
         tick.Tick += Tick;
         Loaded += async (_, _) =>
         {
-            if (ready) return;
-            ready = true;
             tick.Start();
-            await Task.WhenAll(LoadDevices(), DetectFormats());
-            CheckRecovery();
+            await PrepareAudioAsync();
+            if (!exiting) CheckRecovery();
         };
+    }
+
+    // The splash and the Loaded handler share one set of capability checks.
+    internal Task PrepareAudioAsync()
+    {
+        ready = true;
+        return preparation ??= Task.WhenAll(LoadDevices(), DetectFormats());
     }
 
     internal static void ShowFolder(string folder)
@@ -303,7 +309,9 @@ public partial class MainWindow : Window
 
     async void ClosingWindow(object? sender, CancelEventArgs e)
     {
-        if (finalClose) return;
+        // During splash cancellation this window can exist without ever being
+        // shown. No hotkeys, playback or recording can be active in that state.
+        if (finalClose || !IsLoaded) return;
         e.Cancel = true;
         if (exiting || changing || savingHistory) return;
         if (scheduled != null && !Confirm("定时录音尚未开始。要取消计划并退出吗？")) return;

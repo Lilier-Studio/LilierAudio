@@ -1,6 +1,6 @@
 # Lilier Audio
 
-A Windows x64 recorder, converter and audio editor from 利莉尔文化传媒. Local v0.1.0 candidate with a Chinese interface. No public release or project-wide open-source license has been authorized.
+A Windows x64 recorder, converter and audio editor from 利莉尔文化传媒. This local v0.1.0 candidate has a Chinese interface. Public release has not been authorized.
 
 [中文安装、使用、快捷键和兼容性](README_ZH.md) · [测试与已知限制](docs/TEST_REPORT.md) · [依赖审查](DEPENDENCY_AUDIT.md) · [构建与文件审计](docs/packaging.md)
 
@@ -19,6 +19,12 @@ Extract the complete portable ZIP and run `LilierAudio.exe` as a regular user. T
 | Editing | Zoom, selection, silence detection, trim, gain protection, peak normalization, fades, loop audition, split and join |
 | Limitations | No per-process recording, multitrack mixing, LUFS or Opus export. Ogg Vorbis supports one logical stream. Very short lossy files can fail the system codec check. |
 | Platform | Tested on Windows 10 build 19045 x64. Check the [current .NET support matrix](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md#windows). Windows 11 and clean-machine testing remain outstanding. |
+
+## Source modifications and branding
+
+Lilier Audio is free of charge. You may modify the source code authored for Lilier Audio under the [source modification and branding terms](ASSET_LICENSE.md). Do not change, remove, skip, hide or replace the startup screen. Keep the original attribution, logo and rights statement for 利莉尔文化传媒 in About. Brand assets may only be displayed unchanged within Lilier Audio.
+
+Redistribution of the software and commercial licensing of brand assets are separate matters. [Third-party components](THIRD_PARTY_NOTICES.md) retain their own licenses.
 
 ## Build and test
 

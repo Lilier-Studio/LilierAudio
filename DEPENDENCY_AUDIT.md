@@ -2,7 +2,13 @@
 
 2026-12-27 · 利莉尔文化传媒 · Windows x64 · 第一阶段决策
 
-**通过本地开发、验证与内部便携构建。外部分发未批准。** 初始化时本地 Git 为空，未连接远端。自研代码建议 MIT，等待负责人决定，暂不附项目 LICENSE。美术与名称另行管理。本审查以单机、本地、非商店分发候选为边界，不代为接受对外分发责任。
+**通过本地开发、验证与内部便携构建。外部分发未批准。** 初始化时本地 Git 为空，未连接远端。本审查以单机、本地、非商店分发候选为边界，不代为接受对外分发责任。
+
+## 源码修改与品牌素材增补决策
+
+负责人允许修改自研源码。启动页必须原样展示，不得修改、删除、跳过、隐藏或替换。关于页面须保留利莉尔文化传媒原有的署名、标识和权益声明。品牌素材仅限在 Lilier Audio 中原样展示。详见[自研源码修改条件与品牌权益声明](ASSET_LICENSE.md)。软件再分发及品牌商业授权另行约定，第三方组件分别适用各自的许可。
+
+负责人提供了启动页头图 `assets/brand/splash.png` 和白色品牌标识 `assets/brand/lilier-white.png`。两张原图作为 WPF 资源内嵌，不增加运行库、字体包或下载步骤。来源及 SHA256 见[品牌资源清单](assets/brand/README.md)。
 
 ## OGG 增补决策
 
@@ -28,4 +34,4 @@
 - SDK 恢复图还请求 [Microsoft.AspNetCore.App.Runtime.win-x64 10.0.16](https://www.nuget.org/packages/Microsoft.AspNetCore.App.Runtime.win-x64/10.0.16)，[源码与 MIT](https://github.com/dotnet/aspnetcore/blob/v10.0.16/LICENSE.txt) 归 .NET Foundation and Contributors 等权利人。仅 SDK 恢复使用，未引用 Web 框架，未进入最终 ZIP 或应用依赖图。两个实际发布运行时包和宿主版本未变。无独立 NuGet 包。
 - 听音调用系统 [WinMM waveOut](https://learn.microsoft.com/windows/win32/api/mmeapi/nf-mmeapi-waveoutopen)，不复制 WinMM。应用使用 user32 注册快捷键。进程内录的 [Build 前提](https://learn.microsoft.com/samples/microsoft/windows-classic-samples/applicationloopbackaudio-sample/) 未满足；较新系统只查接口导出，不据此宣称通过隔离测试。
 - CI 使用 GitHub 官方 [actions/checkout](https://github.com/actions/checkout/tree/3d3c42e5aac5ba805825da76410c181273ba90b1) 固定提交 3d3c42e5aac5ba805825da76410c181273ba90b1，GitHub 及贡献者，[MIT](https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/LICENSE)。由 GitHub 托管 runner 执行，仅检出源码和完整历史，未复制或分发 Action 代码、其运行环境或工具依赖。详细边界见 [打包与审计](docs/packaging.md)。
-- Windows 标记为项目自绘，构建时校验矢量字典和图标哈希，未引用任何外部素材。[素材说明](ASSET_LICENSE.md) 明确列出范围。原始开发任务书仅留在工作目录，不纳入源码或分发。
+- Windows 应用标记由本项目绘制。打包时分别核对矢量字典、应用图标及负责人提供的两份 PNG 的 SHA256。原始开发任务书仅留在工作目录，不纳入源码或分发。

@@ -16,5 +16,7 @@
     <ProjectReference Include="../LilierAudio.Core/LilierAudio.Core.csproj" />
     <Using Include="System.IO" />
     <Page Include="../../assets/brand/mark.xaml" Link="Brand/mark.xaml" />
+    <Resource Include="../../assets/brand/splash.png" Link="Brand/splash.png" />
+    <Resource Include="../../assets/brand/lilier-white.png" Link="Brand/lilier-white.png" />
   </ItemGroup>
 </Project>

@@ -20,6 +20,12 @@ $hostId = 'Microsoft.NETCore.App.Host.win-x64'
 $hostSHA256 = 'AE8F9F4DEAF8CCBCAC32D7513062D3847D14A7B46CBD883BD2EDD6AFA5D49796'
 $coreId = 'Microsoft.NETCore.App.Runtime.win-x64'
 $desktopId = 'Microsoft.WindowsDesktop.App.Runtime.win-x64'
+$brandPins = [ordered]@{
+    'lilier.ico' = '2CF1EC7824E7DE24184DB8F9F33DBF1ADF9E70BB0E669737C04EE5F2BC288CE7'
+    'mark.xaml' = 'C3A103B72841DFBBC924C11F50AF206A13F06CAB2D0E79F40371466B5F7A2192'
+    'splash.png' = '9F8015DD6A03FC05BE86B8ADF0923C615235A00E4F344B7E3F4E58A830D036B2'
+    'lilier-white.png' = '66CD689154B33409EE7E29C2F05040349B83ECE2CCF53A0A1409810F5BE08ED6'
+}
 $nativeName = 'LilierAudio.Ogg.dll'
 $nativePath = Join-Path $projectDir ".work/ogg-native/$nativeName"
 $vendorPin = '68084F70AE3FF26A0C83DA1CB4FDDB815B79F4E55B2B8356BF4E6DC7AE164A63'
@@ -54,6 +60,38 @@ $noticePins = @{
 
 function Get-Digest([string]$Path) {
     (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
+}
+
+function Assert-EmbeddedBranding([string]$AssemblyPath) {
+    # Inspect the published WPF resources without loading or executing the application.
+    $pe = [Reflection.PortableExecutable.PEReader]::new([IO.File]::OpenRead($AssemblyPath))
+    try {
+        $metadata = [Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($pe)
+        $base = $pe.PEHeaders.CorHeader.ResourcesDirectory.RelativeVirtualAddress
+        foreach ($handle in $metadata.ManifestResources) {
+            $item = $metadata.GetManifestResource($handle)
+            if ($metadata.GetString($item.Name) -cne 'LilierAudio.g.resources') { continue }
+            $section = $pe.GetSectionData([int]($base + $item.Offset)).GetReader()
+            $data = $section.ReadBytes($section.ReadInt32())
+            $reader = [Resources.ResourceReader]::new([IO.MemoryStream]::new($data, $false))
+            try {
+                foreach ($name in $brandPins.Keys -like '*.png') {
+                    $kind = $bytes = $null
+                    $reader.GetResourceData("brand/$name", [ref]$kind, [ref]$bytes)
+                    # A stream in a .resources file starts with a 4-byte length.
+                    if ($kind -ne 'ResourceTypeCode.Stream' -or [BitConverter]::ToInt32($bytes, 0) -ne ($bytes.Length - 4)) {
+                        throw "Invalid embedded image resource: $name"
+                    }
+                    $stream = [IO.MemoryStream]::new($bytes, 4, $bytes.Length - 4, $false)
+                    try { $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)) }
+                    finally { $stream.Dispose() }
+                    if ($hash -ne $brandPins[$name]) { throw "Embedded branding mismatch: $name" }
+                }
+            } finally { $reader.Dispose() }
+            return
+        }
+        throw 'Application resource table missing.'
+    } finally { $pe.Dispose() }
 }
 
 function Read-VerifiedNativeBuild {
@@ -297,9 +335,10 @@ try {
     if ((dotnet --version) -ne $sdk) { throw "Requires the pinned .NET SDK $sdk." }
     if ((dotnet nuget --version) -ne $nuget) { throw "Requires NuGet supplied by SDK $sdk." }
     $sdkRoot = Split-Path (Get-Command dotnet.exe).Source
-    if ((Get-Digest 'assets/brand/lilier.ico') -ne '2CF1EC7824E7DE24184DB8F9F33DBF1ADF9E70BB0E669737C04EE5F2BC288CE7' -or
-        (Get-Digest 'assets/brand/mark.xaml') -ne 'C3A103B72841DFBBC924C11F50AF206A13F06CAB2D0E79F40371466B5F7A2192') {
-        throw 'Unreviewed branding input. Verify source, license and icon before packaging.'
+    foreach ($name in $brandPins.Keys) {
+        if ((Get-Digest "assets/brand/$name") -ne $brandPins[$name]) {
+            throw "Unreviewed branding input: $name. Verify the original asset and rights statement."
+        }
     }
     $history = Test-Repository
     Write-Host $history
@@ -389,6 +428,7 @@ try {
     dotnet tests/MediaProbe/bin/Release/net10.0-windows/MediaProbe.dll
     dotnet publish src/LilierAudio.App/LilierAudio.App.csproj -c Release --no-build --no-restore -p:DebugType=None -o $publish
     Test-AppHost
+    Assert-EmbeddedBranding "$publish/LilierAudio.dll"
     if ((Read-VerifiedNativeBuild).SHA256 -ne $nativeBuild.SHA256) { throw 'Native bridge changed during build or test.' }
     $deps = Get-Content -Raw -LiteralPath "$publish/LilierAudio.deps.json" | ConvertFrom-Json -AsHashtable
     $ids = @("LilierAudio/$version","LilierAudio.Core/$version","runtimepack.$coreId/$runtime","runtimepack.$desktopId/$runtime")
@@ -453,6 +493,7 @@ try {
         "UTC: $([DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'))"
         "SDK $sdk / NuGet $nuget / Framework $runtime / win-x64"
         "PackageReference count (direct and transitive, including tests): 0"
+        foreach ($name in $brandPins.Keys -like '*.png') { "Verified source and embedded brand/$name SHA256: $($brandPins[$name])" }
         "Native codec source components: 2 (libogg 1.3.6, libvorbis 1.3.7, BSD-3-Clause). Vendor manifest SHA256: $vendorPin"
         "Static release CRT: MSVC $($nativeBuild.Toolset), cl $($nativeBuild.Compiler), Windows SDK $($nativeBuild.WindowsSDK) /MT"
         "$nativeName bytes: $($expected[$nativeName].Bytes) / SHA256: $($nativeBuild.SHA256) / imports: $($nativeBuild.Imports)"

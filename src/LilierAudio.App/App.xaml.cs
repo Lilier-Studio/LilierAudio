@@ -9,6 +9,43 @@ namespace LilierAudio.App;
 
 public partial class App : Application
 {
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        // WPF clears MainWindow before raising Closed. Let it terminate on the
+        // active primary window throughout startup, including an early Alt+F4.
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
+        try
+        {
+            var splash = new SplashWindow();
+            MainWindow = splash;
+            splash.Show();
+            await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+            if (!splash.IsVisible) return;
+            var minimum = Task.Delay(1350);
+            var limit = Task.Delay(2000);
+            var studio = new MainWindow();
+            splash.SetStatus("正在检测音频设备和编码器…");
+            var initialization = studio.PrepareAudioAsync();
+            // A slow endpoint or codec can continue probing inside the workspace.
+            await Task.WhenAny(initialization, limit);
+            if (initialization.IsCompletedSuccessfully) splash.SetStatus("正在打开录音工作区…");
+            await minimum;
+            if (!splash.IsVisible) return;
+            MainWindow = studio;
+            studio.Show();
+            splash.Close();
+        }
+        catch (OperationCanceledException) when (Dispatcher.HasShutdownStarted) { }
+        catch (Exception ex)
+        {
+            Fault("startup", ex);
+            MessageBox.Show("无法启动 Lilier Audio。请确认便携包已完整解压。", "Lilier Audio",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(1);
+        }
+    }
+
     internal static readonly string Data = Path.Combine(Environment.GetFolderPath(
         Environment.SpecialFolder.LocalApplicationData), "LilierAudio");
 

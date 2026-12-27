@@ -79,6 +79,7 @@ public partial class SettingsWindow : Window
         if (Directory.Exists(folder)) MainWindow.ShowFolder(folder);
         else MessageBox.Show(this, "开发版本请查看源码中的 licenses 文件夹及 THIRD_PARTY_NOTICES.md。", "第三方许可");
     }
+    void ShowBrand(object sender, RoutedEventArgs e) => new SplashWindow(preview: true) { Owner = this }.ShowDialog();
     void Repo(object sender, RoutedEventArgs e)
     {
         try { Process.Start(new ProcessStartInfo(Repository) { UseShellExecute = true }); }

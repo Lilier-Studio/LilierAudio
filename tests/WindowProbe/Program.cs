@@ -17,7 +17,12 @@ static class WindowProbe
         if (args.Contains("--icon")) { Brand.Export(); return 0; }
         app.Startup += async (_, _) =>
         {
-            try { await Probe(); app.Shutdown(0); }
+            try
+            {
+                if (args.Contains("--splash")) await ProbeSplash();
+                else await Probe();
+                app.Shutdown(0);
+            }
             catch (Exception ex) { Console.Error.WriteLine(ex); app.Shutdown(1); }
         };
         return app.Run();
@@ -34,7 +39,8 @@ static class WindowProbe
     }
 
     static readonly string Output = Path.GetFullPath(".work/window-checks");
-    static readonly bool Ogg = Environment.GetCommandLineArgs().Contains("--ogg");
+    static readonly bool Ogg = Environment.GetCommandLineArgs().Contains("--ogg") &&
+        !Environment.GetCommandLineArgs().Contains("--splash");
     static async Task Shot(Window window, string name)
     {
         if (Ogg) name += "-ogg";
@@ -49,6 +55,74 @@ static class WindowProbe
         using var fs = File.Create(Path.Combine(Output, name + ".png"));
         png.Save(fs);
         Console.WriteLine($"Rendered {name} at {bitmap.PixelWidth}x{bitmap.PixelHeight}.");
+    }
+
+    static IEnumerable<string> VisibleText(DependencyObject parent)
+    {
+        if (parent is TextBlock { IsVisible: true } text) yield return text.Text;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); ++i)
+            foreach (string value in VisibleText(VisualTreeHelper.GetChild(parent, i)))
+                yield return value;
+    }
+
+    static async Task ProbeSplash()
+    {
+        Directory.CreateDirectory(Output);
+        App.Theme(0);
+        var startup = new SplashWindow();
+        startup.Show();
+        const string initial = "正在加载音频工作区…", next = "正在检测音频设备和编码器…";
+        startup.SetStatus(initial);
+        await Wait(() => VisibleText(startup).Any(s => s.Contains(initial)));
+        startup.SetStatus(next);
+        await Wait(() => VisibleText(startup).Any(s => s.Contains(next)));
+        if (VisibleText(startup).Any(s => s.Contains(initial))) throw new Exception("Stale startup status.");
+        await Shot(startup, "splash");
+        startup.Close();
+        await Wait(() => !startup.IsVisible);
+
+        var standalone = new SplashWindow(true);
+        standalone.Show();
+        standalone.SetStatus(next);
+        await Shot(standalone, "splash-preview");
+        var reference = VisibleText(standalone).Where(s => !string.IsNullOrWhiteSpace(s)).ToArray();
+        if (!reference.Any(s => s.Contains("利莉尔文化传媒") && s.Contains("权益")) ||
+            reference.Any(s => s.Contains(next)))
+            throw new Exception("Preview did not preserve the brand notice.");
+        standalone.Close();
+        await Wait(() => !standalone.IsVisible);
+
+        var preferences = new Preferences { DirectoryPath = "音频样本", SaveToDisk = false };
+        var settings = new SettingsWindow(preferences, ["WAV", "OGG"]);
+        settings.Show();
+        await Shot(settings, "settings-brand");
+        if (!VisibleText(settings).Any(s => s.Contains("利莉尔文化传媒") && s.Contains("权益")))
+            throw new Exception("Missing brand rights in About.");
+        if (!settings.PreviewBrand.IsVisible || !settings.PreviewBrand.IsEnabled)
+            throw new Exception("Settings preview button is not available.");
+
+        // ShowDialog runs a nested dispatcher loop. Check the real dialog there,
+        // before the button handler returns, and always close it on failure.
+        bool returned = false;
+        var inspect = settings.Dispatcher.InvokeAsync(() =>
+        {
+            var dialog = Application.Current.Windows.OfType<SplashWindow>().FirstOrDefault(w => w.IsVisible)
+                ?? throw new Exception("The settings button did not open a splash preview.");
+            try
+            {
+                dialog.UpdateLayout();
+                if (returned || !reference.SequenceEqual(VisibleText(dialog).Where(s => !string.IsNullOrWhiteSpace(s))))
+                    throw new Exception("Expected the modal brand preview from settings.");
+            }
+            finally { dialog.Close(); }
+        }, DispatcherPriority.ApplicationIdle);
+        settings.PreviewBrand.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        returned = true;
+        await inspect.Task;
+        if (!settings.IsVisible || Application.Current.Windows.OfType<SplashWindow>().Any(w => w.IsVisible))
+            throw new Exception("The preview did not close independently.");
+        settings.Close();
+        Console.WriteLine("Startup status, standalone preview and settings preview passed.");
     }
 
     static async Task Probe()
