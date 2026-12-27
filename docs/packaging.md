@@ -22,12 +22,17 @@
 | AUDIT.txt | UTC 时间、版本、数量、实际体积、Git 历史与已知漏洞检查范围 |
 | SHA256SUMS.txt | 上述四项的 SHA256，与 ZIP 分离以避免自引用 |
 
+本次内部交付在验收记录提交后，另用 `git archive` 导出 LilierAudio-v0.1.0-source.zip，并将源码散列追加到清单。脚本重新打包只生成上表四个散列，如需同时交付源码，应从相应提交重新归档并更新第五个散列。
+
 完成打包后可在同一根目录独立核对散列。应从可信渠道获取校验值，散列校验不能替代发行者的数字签名。
 
 ```powershell
 $ErrorActionPreference = 'Stop'
 $lines = @(Get-Content -LiteralPath dist/SHA256SUMS.txt)
-if ($lines.Count -ne 4) { throw '清单条数异常' }
+$required = @('AUDIT.txt', 'FILES.csv', 'LilierAudio-v0.1.0-win-x64-portable.zip', 'SBOM.cdx.json')
+if ($lines.Count -eq 5) { $required += 'LilierAudio-v0.1.0-source.zip' }
+$names = @($lines | ForEach-Object { ($_ -split '  ', 2)[1] })
+if ($lines.Count -ne $required.Count -or (Compare-Object $required $names)) { throw '清单文件名或条数异常' }
 foreach ($line in $lines) {
     if ($line -notmatch '^([A-Fa-f0-9]{64})  ([A-Za-z0-9.-]+)$') { throw '散列格式错误' }
     $expected = $Matches[1]

@@ -1,0 +1,42 @@
+PASS PCM 16 round trip, checkpoint and exact copy
+PASS PCM 24 round trip, checkpoint and exact copy
+PASS PCM 32 round trip, checkpoint and exact copy
+PASS 24-bit mono odd length padding and checkpoint continuation
+PASS integer saturation, clipping count and nonfinite samples
+PASS unsigned PCM8 with odd JUNK chunk and signed PCM32
+PASS WAV recovery with stale sizes, partial frame and occupied destination
+PASS truncated, invalid and mislabeled WAV input
+PASS 48 kHz stereo to 44.1 kHz mono, duration, frequency and RMS
+PASS resample 44.1 to 48 kHz, fractional tail and mono duplication
+PASS downsampling rejects out-of-band alias and keeps an in-band sweep
+PASS stereo cancellation and mixed-rate join
+PASS copy and conversion cancellation leave no partial output
+PASS atomic same-name commit from multiple jobs
+PASS destination blocked by existing file leaves source intact
+PASS silence threshold, both channels, padding and waveform bins
+PASS silence detection and normalization on empty-sounding signal
+PASS frame exact crop, non-destructive export and split
+PASS gain in dB and protected peak balance
+PASS selection normalization at -1 dBFS and fade endpoints
+PASS loop audition emits tail then head
+PASS cancel editor analysis and render
+PASS .mp3 encode, decode, direct copy, edit and cancel
+PASS .m4a encode, decode, direct copy, edit and cancel
+PASS .aac encode, decode, direct copy, edit and cancel
+PASS .flac encode, decode, direct copy, edit and cancel
+PASS unmodified editor export preserves IEEE float headroom and exact bytes
+PASS temporary files removed after failure and cancellation
+PASS 28, FAIL 0, SKIP 0
+PASS synthetic only. Exact samples=1440000 L/R RMS=0.530330/0.176777, clipping detected
+SKIP Ogg Opus input: 识别媒体容器失败（0xC00D36C4）。系统无法识别媒体容器。请检查文件是否完整，极短片段建议保留 WAV。
+PASS H264+AAC MP4 -> PCM16 WAV, 96256 frames, 660 Hz
+SKIP .flac / 8000 Hz / 1 ch 系统编码器不支持 8000 Hz、1 声道下的所选编码参数。
+SKIP .flac / 8000 Hz / 2 ch 系统编码器不支持 8000 Hz、2 声道下的所选编码参数。
+SKIP .flac / 16000 Hz / 1 ch 系统编码器不支持 16000 Hz、1 声道下的所选编码参数。
+SKIP .flac / 16000 Hz / 2 ch 系统编码器不支持 16000 Hz、2 声道下的所选编码参数。
+SKIP .flac / 22050 Hz / 1 ch 系统编码器不支持 22050 Hz、1 声道下的所选编码参数。
+SKIP .flac / 22050 Hz / 2 ch 系统编码器不支持 22050 Hz、2 声道下的所选编码参数。
+SKIP .flac / 32000 Hz / 1 ch 系统编码器不支持 32000 Hz、1 声道下的所选编码参数。
+SKIP .flac / 32000 Hz / 2 ch 系统编码器不支持 32000 Hz、2 声道下的所选编码参数。
+PASS 88, SKIP 8 parameter sets, FAIL 0, 35.44 s
+NuGet VulnerabilityInfo (2 pages, 358 ranges, 4 pack IDs) no known match for 10.0.16. Sources: 2026-12-24T03:31:39Z, 2026-12-27T09:31:58Z

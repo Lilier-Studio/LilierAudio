@@ -1,0 +1,68 @@
+Render=12 Microphone=7 OS=10.0.19045.0 runtime=10.0.16
+Default output=44100 Hz 2 ch
+Started=2026-12-27T13:38:45.4963967Z mode=--stress scrub=True
+elapsed=1.002s audio=0.9909s output=43700 packets=44100 padding=41 dropped=0 discontinuity=0 WS=40.45MiB peakWS=40.45MiB CPU=0.078s singleCore=7.800%
+elapsed=60.026s audio=60.0209s output=2646923 packets=2646882 padding=41 dropped=0 discontinuity=0 WS=41.51MiB peakWS=41.52MiB CPU=0.156s singleCore=0.260%
+elapsed=120.034s audio=120.0409s output=5293805 packets=5293764 padding=41 dropped=0 discontinuity=0 WS=38.36MiB peakWS=41.52MiB CPU=0.188s singleCore=0.156%
+elapsed=180.044s audio=180.0509s output=7940246 packets=7940205 padding=41 dropped=0 discontinuity=0 WS=40.68MiB peakWS=41.52MiB CPU=0.250s singleCore=0.139%
+elapsed=240.003s audio=240.0109s output=10584482 packets=10584441 padding=41 dropped=0 discontinuity=0 WS=43.40MiB peakWS=43.40MiB CPU=0.266s singleCore=0.111%
+elapsed=300.018s audio=300.0209s output=13230923 packets=13230882 padding=41 dropped=0 discontinuity=0 WS=46.07MiB peakWS=46.07MiB CPU=0.328s singleCore=0.109%
+elapsed=360.013s audio=360.0209s output=15876923 packets=15876882 padding=41 dropped=0 discontinuity=0 WS=48.85MiB peakWS=48.86MiB CPU=0.375s singleCore=0.104%
+elapsed=420.047s audio=420.0609s output=18524687 packets=18524646 padding=41 dropped=0 discontinuity=0 WS=49.02MiB peakWS=49.03MiB CPU=0.422s singleCore=0.100%
+elapsed=480.009s audio=480.0209s output=21168923 packets=21168882 padding=41 dropped=0 discontinuity=0 WS=49.28MiB peakWS=49.28MiB CPU=0.453s singleCore=0.094%
+elapsed=540.028s audio=540.0409s output=23815805 packets=23815764 padding=41 dropped=0 discontinuity=0 WS=48.98MiB peakWS=49.28MiB CPU=0.500s singleCore=0.093%
+elapsed=600.011s audio=600.0309s output=26461364 packets=26461323 padding=41 dropped=0 discontinuity=0 WS=49.02MiB peakWS=49.28MiB CPU=0.625s singleCore=0.104%
+elapsed=660.022s audio=660.0409s output=29107805 packets=29107764 padding=41 dropped=0 discontinuity=0 WS=49.21MiB peakWS=50.16MiB CPU=0.672s singleCore=0.102%
+elapsed=720.028s audio=720.0509s output=31754246 packets=31754205 padding=41 dropped=0 discontinuity=0 WS=49.25MiB peakWS=50.16MiB CPU=0.672s singleCore=0.093%
+elapsed=780.045s audio=780.0709s output=34401128 packets=34401087 padding=41 dropped=0 discontinuity=0 WS=49.55MiB peakWS=50.16MiB CPU=0.719s singleCore=0.092%
+elapsed=840.017s audio=840.0509s output=37046246 packets=37046205 padding=41 dropped=0 discontinuity=0 WS=49.51MiB peakWS=50.16MiB CPU=0.750s singleCore=0.089%
+elapsed=900.050s audio=900.0809s output=39693569 packets=39693528 padding=41 dropped=0 discontinuity=0 WS=49.60MiB peakWS=50.16MiB CPU=0.812s singleCore=0.090%
+elapsed=960.042s audio=960.0709s output=42339128 packets=42339087 padding=41 dropped=0 discontinuity=0 WS=50.08MiB peakWS=50.16MiB CPU=0.844s singleCore=0.088%
+elapsed=1020.023s audio=1020.0609s output=44984687 packets=44984646 padding=41 dropped=0 discontinuity=0 WS=49.69MiB peakWS=50.16MiB CPU=0.922s singleCore=0.090%
+elapsed=1080.029s audio=1080.0709s output=47631128 packets=47631087 padding=41 dropped=0 discontinuity=0 WS=49.69MiB peakWS=50.16MiB CPU=0.938s singleCore=0.087%
+elapsed=1140.047s audio=1140.0909s output=50278010 packets=50277969 padding=41 dropped=0 discontinuity=0 WS=49.55MiB peakWS=50.16MiB CPU=0.984s singleCore=0.086%
+elapsed=1200.010s audio=1200.0609s output=52922687 packets=52922646 padding=41 dropped=0 discontinuity=0 WS=49.55MiB peakWS=50.16MiB CPU=1.016s singleCore=0.085%
+elapsed=1260.034s audio=1260.0909s output=55570010 packets=55569969 padding=41 dropped=0 discontinuity=0 WS=49.73MiB peakWS=50.16MiB CPU=1.125s singleCore=0.089%
+elapsed=1320.049s audio=1320.1009s output=58216451 packets=58216410 padding=41 dropped=0 discontinuity=0 WS=49.56MiB peakWS=50.16MiB CPU=1.156s singleCore=0.088%
+elapsed=1380.021s audio=1380.0709s output=60861128 packets=60861087 padding=41 dropped=0 discontinuity=0 WS=49.72MiB peakWS=50.16MiB CPU=1.188s singleCore=0.086%
+elapsed=1440.035s audio=1440.1009s output=63508451 packets=63508410 padding=41 dropped=0 discontinuity=0 WS=49.57MiB peakWS=50.16MiB CPU=1.234s singleCore=0.086%
+elapsed=1500.011s audio=1500.0709s output=66153128 packets=66153087 padding=41 dropped=0 discontinuity=0 WS=49.70MiB peakWS=50.16MiB CPU=1.375s singleCore=0.092%
+elapsed=1560.025s audio=1560.0909s output=68800010 packets=68799969 padding=41 dropped=0 discontinuity=0 WS=49.70MiB peakWS=50.16MiB CPU=1.391s singleCore=0.089%
+elapsed=1620.033s audio=1620.0909s output=71446010 packets=71445969 padding=41 dropped=0 discontinuity=0 WS=49.66MiB peakWS=50.16MiB CPU=1.406s singleCore=0.087%
+elapsed=1680.044s audio=1680.1109s output=74092892 packets=74092851 padding=41 dropped=0 discontinuity=0 WS=49.66MiB peakWS=50.16MiB CPU=1.453s singleCore=0.086%
+elapsed=1740.005s audio=1740.0809s output=76737569 packets=76737528 padding=41 dropped=0 discontinuity=0 WS=50.21MiB peakWS=50.21MiB CPU=1.469s singleCore=0.084%
+elapsed=1800.030s audio=1800.1009s output=79384451 packets=79384410 padding=41 dropped=0 discontinuity=0 WS=49.89MiB peakWS=50.21MiB CPU=1.562s singleCore=0.087%
+elapsed=1860.037s audio=1860.1209s output=82031333 packets=82031292 padding=41 dropped=0 discontinuity=0 WS=48.52MiB peakWS=51.01MiB CPU=1.594s singleCore=0.086%
+elapsed=1920.045s audio=1920.1309s output=84677774 packets=84677733 padding=41 dropped=0 discontinuity=0 WS=48.52MiB peakWS=51.01MiB CPU=1.594s singleCore=0.083%
+elapsed=1980.004s audio=1980.0909s output=87322010 packets=87321969 padding=41 dropped=0 discontinuity=0 WS=48.53MiB peakWS=51.01MiB CPU=1.594s singleCore=0.080%
+elapsed=2040.022s audio=2040.1109s output=89968892 packets=89968851 padding=41 dropped=0 discontinuity=0 WS=48.53MiB peakWS=51.01MiB CPU=1.641s singleCore=0.080%
+elapsed=2100.034s audio=2100.1209s output=92615333 packets=92615292 padding=41 dropped=0 discontinuity=0 WS=48.50MiB peakWS=51.01MiB CPU=1.703s singleCore=0.081%
+elapsed=2160.049s audio=2160.1409s output=95262215 packets=95262174 padding=41 dropped=0 discontinuity=0 WS=48.25MiB peakWS=51.01MiB CPU=1.719s singleCore=0.080%
+elapsed=2220.012s audio=2220.1009s output=97906451 packets=97906410 padding=41 dropped=0 discontinuity=0 WS=48.21MiB peakWS=51.01MiB CPU=1.734s singleCore=0.078%
+elapsed=2280.022s audio=2280.1209s output=100553333 packets=100553292 padding=41 dropped=0 discontinuity=0 WS=48.20MiB peakWS=51.01MiB CPU=1.766s singleCore=0.077%
+elapsed=2340.030s audio=2340.1309s output=103199774 packets=103199733 padding=41 dropped=0 discontinuity=0 WS=48.23MiB peakWS=51.01MiB CPU=1.828s singleCore=0.078%
+elapsed=2400.024s audio=2400.1309s output=105845774 packets=105845733 padding=41 dropped=0 discontinuity=0 WS=48.29MiB peakWS=51.01MiB CPU=1.844s singleCore=0.077%
+elapsed=2460.030s audio=2460.1309s output=108491774 packets=108491733 padding=41 dropped=0 discontinuity=0 WS=48.32MiB peakWS=51.01MiB CPU=1.859s singleCore=0.076%
+elapsed=2520.050s audio=2520.1609s output=111139097 packets=111139056 padding=41 dropped=0 discontinuity=0 WS=48.32MiB peakWS=51.01MiB CPU=1.953s singleCore=0.078%
+elapsed=2580.007s audio=2580.1209s output=113783333 packets=113783292 padding=41 dropped=0 discontinuity=0 WS=49.08MiB peakWS=51.01MiB CPU=2.016s singleCore=0.078%
+elapsed=2640.026s audio=2640.1409s output=116430215 packets=116430174 padding=41 dropped=0 discontinuity=0 WS=49.08MiB peakWS=51.01MiB CPU=2.109s singleCore=0.080%
+elapsed=2700.035s audio=2700.1609s output=119077097 packets=119077056 padding=41 dropped=0 discontinuity=0 WS=49.08MiB peakWS=51.01MiB CPU=2.172s singleCore=0.080%
+elapsed=2760.042s audio=2760.1709s output=121723538 packets=121723497 padding=41 dropped=0 discontinuity=0 WS=48.76MiB peakWS=51.01MiB CPU=2.297s singleCore=0.083%
+elapsed=2820.017s audio=2820.1409s output=124368215 packets=124368174 padding=41 dropped=0 discontinuity=0 WS=48.80MiB peakWS=51.01MiB CPU=2.312s singleCore=0.082%
+elapsed=2880.014s audio=2880.1409s output=127014215 packets=127014174 padding=41 dropped=0 discontinuity=0 WS=47.95MiB peakWS=51.01MiB CPU=2.359s singleCore=0.082%
+elapsed=2940.041s audio=2940.1709s output=129661538 packets=129661497 padding=41 dropped=0 discontinuity=0 WS=48.74MiB peakWS=51.01MiB CPU=2.484s singleCore=0.085%
+elapsed=3000.022s audio=3000.1509s output=132306656 packets=132306615 padding=41 dropped=0 discontinuity=0 WS=48.74MiB peakWS=51.01MiB CPU=2.625s singleCore=0.087%
+elapsed=3060.038s audio=3060.1709s output=134953538 packets=134953497 padding=41 dropped=0 discontinuity=0 WS=48.76MiB peakWS=51.01MiB CPU=2.672s singleCore=0.087%
+elapsed=3120.033s audio=3120.1709s output=137599538 packets=137599497 padding=41 dropped=0 discontinuity=0 WS=47.93MiB peakWS=51.01MiB CPU=2.688s singleCore=0.086%
+elapsed=3180.035s audio=3180.1809s output=140245979 packets=140245938 padding=41 dropped=0 discontinuity=0 WS=48.91MiB peakWS=51.01MiB CPU=2.781s singleCore=0.087%
+elapsed=3240.016s audio=3240.1609s output=142891097 packets=142891056 padding=41 dropped=0 discontinuity=0 WS=48.91MiB peakWS=51.01MiB CPU=2.828s singleCore=0.087%
+elapsed=3300.025s audio=3300.1709s output=145537538 packets=145537497 padding=41 dropped=0 discontinuity=0 WS=48.91MiB peakWS=51.01MiB CPU=2.859s singleCore=0.087%
+elapsed=3360.032s audio=3360.1909s output=148184420 packets=148184379 padding=41 dropped=0 discontinuity=0 WS=48.91MiB peakWS=51.01MiB CPU=2.891s singleCore=0.086%
+elapsed=3420.001s audio=3420.1509s output=150828656 packets=150828615 padding=41 dropped=0 discontinuity=0 WS=48.91MiB peakWS=51.01MiB CPU=2.938s singleCore=0.086%
+elapsed=3480.030s audio=3480.1809s output=153475979 packets=153475938 padding=41 dropped=0 discontinuity=0 WS=48.91MiB peakWS=51.01MiB CPU=2.969s singleCore=0.085%
+elapsed=3540.038s audio=3540.1909s output=156122420 packets=156122379 padding=41 dropped=0 discontinuity=0 WS=49.33MiB peakWS=51.01MiB CPU=2.984s singleCore=0.084%
+elapsed=3600.045s audio=3600.2109s output=158769302 packets=158769261 padding=41 dropped=0 discontinuity=0 WS=49.39MiB peakWS=51.01MiB CPU=3.016s singleCore=0.084%
+elapsed=3602.033s audio=3602.1809s output=158856179 packets=158856138 padding=41 dropped=0 discontinuity=0 WS=50.58MiB peakWS=51.01MiB CPU=3.031s singleCore=0.084%
+Read-back 44100 Hz 2 ch 32 bit 158856179 frames
+delta=0.147677s clips=False total=158856179
+PASS
