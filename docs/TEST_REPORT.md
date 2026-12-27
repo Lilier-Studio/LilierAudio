@@ -2,9 +2,11 @@
 
 2026-12-27 至 2026-12-28 · Windows x64 本地验收 · 利莉尔文化传媒
 
-**结论为可供内部试用，尚未完成跨系统和全部设备验收。** 本地 Git 的开工审查提交为 `4f15adf`，构建源码为 `fa5c9c9011d03187906572ac61fab839d07a98c8`。负责人已批准 OGG 转换的两项依赖，见 [OGG 授权与实现记录](OGG_REVIEW.md)。之后只补充验收文档和证据。没有创建远端、推送、公开仓库、选择项目 LICENSE 或发布 Release。
+本报告保留 **发布前测试包** 的实测数据、截图、体积和散列，尚未完成跨系统和全部设备验收。开工审查提交为 `4f15adf`，测试包源码为 `fa5c9c9011d03187906572ac61fab839d07a98c8`。负责人已批准 OGG 转换的两项依赖，见 [OGG 授权与实现记录](OGG_REVIEW.md)。
 
-## 交付及授权范围
+仓库公开后，已在 [Windows 2022 构建机](https://github.com/Lilier-Studio/LilierAudio/actions/runs/52149936744)通过自动测试和打包检查。发行准备阶段更新了仓库提示和文档。核验下载文件请使用 [v0.1.0 发行页](https://github.com/Lilier-Studio/LilierAudio/releases/tag/v0.1.0) 的 `SHA256SUMS.txt` 和 `FILES.csv`。
+
+## 发布前测试包及授权范围
 
 | 项目 | 核验结果 |
 | --- | --- |
@@ -20,7 +22,7 @@
 | 核验 | 框架包 SHA512、微软和 NuGet 仓库签名、模板重建、13 份原文及声明、逐文件回读、SBOM 的 CycloneDX 1.6 官方 JSON Schema 验证通过 |
 | 漏洞检查 | NuGet 官方 VulnerabilityInfo 两页共 358 个版本区间，四个框架和宿主包 ID 的 10.0.16 无已知匹配。公告时间截至 2026-12-27 09:31:58 UTC。不覆盖操作系统、全部编解码器和所有供应链风险 |
 
-按负责人要求，允许修改自研源码，启动页须原样保留。「关于」中利莉尔文化传媒原有的署名、标识及权益声明须完整保留。见 [自研源码修改条件与品牌权益声明](../ASSET_LICENSE.md)。第三方许可独立适用，未为项目采用 MIT 或 GPL。微软 Windows 运行时含 .NET Library 与 Windows SDK 例外，对外分发前需复核用户及分发商条款、责任和地区性编解码专利。EXE 未签名，SmartScreen 可能提示。详情见 [开工审查](../DEPENDENCY_AUDIT.md)、[第三方声明](../THIRD_PARTY_NOTICES.md)、[素材范围](../ASSET_LICENSE.md) 与 [发布草稿](RELEASE_DRAFT.md)。
+按负责人要求，允许修改自研源码，启动页须原样保留。「关于」中利莉尔文化传媒原有的署名、标识及权益声明须完整保留。见 [自研源码修改条件与品牌权益声明](../ASSET_LICENSE.md)。第三方许可独立适用，未为项目采用 MIT 或 GPL。微软 Windows 运行时含 .NET Library 与 Windows SDK 例外，对外分发前需复核用户及分发商条款、责任和地区性编解码专利。EXE 未签名，SmartScreen 可能提示。详情见 [开工审查](../DEPENDENCY_AUDIT.md)、[第三方声明](../THIRD_PARTY_NOTICES.md)、[素材范围](../ASSET_LICENSE.md) 与 [发行说明](RELEASE_NOTES.md)。
 
 ## 构建与便携验证
 
@@ -108,6 +110,6 @@ dotnet tests/WindowProbe/bin/Release/net10.0-windows/win-x64/WindowProbe.dll --t
 
 ## 尚未验收与暂缓开放
 
-- 未提供可用的独立干净 Windows、Windows Sandbox 或 Windows 11 测试环境。Windows N、真实高 DPI 跨屏、USB、蓝牙、麦克风听感、物理拔插、录音中实际切换默认设备、系统休眠、目录 ACL 拒写、磁盘真正写满、跨 3.8 GB 实际分段、全局热键冲突和托管 GitHub CI 未实测。见 [后续复核流程](ACCEPTANCE.md)。
+- 未提供可用的独立干净 Windows、Windows Sandbox 或 Windows 11 测试环境。Windows N、真实高 DPI 跨屏、USB、蓝牙、麦克风听感、物理拔插、录音中实际切换默认设备、系统休眠、目录 ACL 拒写、磁盘真正写满、跨 3.8 GB 实际分段和全局热键冲突未实测。见 [后续复核流程](ACCEPTANCE.md)。
 - 指定进程内录的 [系统版本门槛](https://learn.microsoft.com/samples/microsoft/windows-classic-samples/applicationloopbackaudio-sample/) 为 Build 20348。本机低于门槛，界面提示设备内录。新版系统仅检查异步激活入口，本版未实现进程列表、进程树隔离和目标退出，不宣称支持。混录及分轨待同步与漂移验证。未开放 LUFS，峰值标准化使用样本峰值。
 - 未签名，授权与专利风险需在外发前单独确认。没有将跳过、诊断失败或未验证项目记录成通过。

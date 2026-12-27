@@ -1,6 +1,12 @@
 # Lilier Audio
 
-A Windows x64 recorder, converter and audio editor from 利莉尔文化传媒. This local v0.1.0 candidate supports Simplified Chinese and English. Public release has not been authorized.
+免费、离线的 Windows x64 音频录制、格式转换与编辑工具。支持简体中文和英文，由利莉尔文化传媒出品。
+
+**[下载 Windows x64 便携版 · Download v0.1.0 ZIP](https://github.com/Lilier-Studio/LilierAudio/releases/download/v0.1.0/LilierAudio-v0.1.0-win-x64-portable.zip)** · [发行说明与校验文件 / Release notes and checksums](https://github.com/Lilier-Studio/LilierAudio/releases/tag/v0.1.0)
+
+完整解压 ZIP，阅读并同意[适用的第三方条款](THIRD_PARTY_NOTICES.md)后双击 `LilierAudio.exe`。无需安装运行环境。请保留解压目录内的全部文件。
+
+Lilier Audio is a free, offline recorder, converter and audio editor for Windows x64. Switch between English and Simplified Chinese in Settings.
 
 [English quick start](README_EN.md) · [Language settings](docs/screenshots/settings-en.png) · [Record](docs/screenshots/record-en.png) · [Convert](docs/screenshots/convert-en.png) · [Edit](docs/screenshots/edit-en.png)
 
@@ -10,7 +16,7 @@ A Windows x64 recorder, converter and audio editor from 利莉尔文化传媒. T
 
 ## Run
 
-Extract the complete portable ZIP and run `LilierAudio.exe` as a regular user. The build includes .NET and Windows Desktop 10.0.16. No SDK, extra driver or external codec bundle is needed. The EXE is unsigned and may trigger SmartScreen. Verify its origin and the SHA256 before opening.
+Extract the entire portable ZIP. Read and agree to the [applicable third-party terms](THIRD_PARTY_NOTICES.md) before running `LilierAudio.exe` as a regular user. The build includes .NET and Windows Desktop 10.0.16. No SDK, extra driver or external codec bundle is needed. The EXE is unsigned and may trigger SmartScreen. Verify its origin and the SHA256 before opening.
 
 For English, press **Ctrl+,** or click the gear, choose **English** under **语言 / Language**, and click **Save**. The interface updates immediately and remembers your choice.
 
@@ -43,4 +49,6 @@ dotnet tests/CaptureProbe/bin/Release/net10.0-windows/CaptureProbe.dll --synthet
 pwsh -NoProfile -File scripts/package.ps1
 ```
 
-The packaging script checks advisories, licenses and file origins, runs additional codec tests and writes the ZIP, SBOM, inventory and hashes to dist. See [recording tests](docs/capture.md), [codec tests](docs/media.md), [alternative codecs](docs/media-alternatives.md) and [security reporting](SECURITY.md). For feedback, use the original delivery channel. No remote is required. Do not submit private audio or personal paths.
+The packaging script checks advisories, licenses and file origins, runs additional codec tests and writes the ZIP, SBOM, inventory and hashes to dist. See [recording tests](docs/capture.md), [codec tests](docs/media.md) and [alternative codecs](docs/media-alternatives.md).
+
+For general feedback, use [GitHub Issues](https://github.com/Lilier-Studio/LilierAudio/issues). Omit private audio and personal paths. For security concerns, follow the [security policy](SECURITY.md).

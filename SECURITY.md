@@ -1,6 +1,8 @@
 # 安全反馈与复核
 
-当前只维护本地候选版 v0.1.0。发现问题时，请通过本次交付的私密渠道联系利莉尔文化传媒项目负责人。包含版本、Windows Build、最小重现步骤及错误码即可。不要把真实录音、完整用户路径、设备标识、凭据、转储或疑似漏洞细节贴到公开位置。公开仓库与专用安全反馈入口尚未开通。
+当前版本为 v0.1.0。安全问题请私下联系利莉尔文化传媒项目负责人。如果没有私下联系方式，可在 [GitHub Issues](https://github.com/Lilier-Studio/LilierAudio/issues) 仅请求维护者提供私密反馈渠道。不要在公开位置发布真实录音、完整用户路径、设备标识、凭据、转储或疑似漏洞细节。私下报告时请附版本、Windows Build、最小重现步骤及错误码。
+
+Report security concerns privately to the maintainers. If you need a private contact, ask for one in a GitHub issue without describing the vulnerability. Never post recordings, personal paths, device identifiers, credentials or memory dumps publicly.
 
 - 应用无需管理员权限。请在普通用户的受信任目录解压完整包。不要从不可信来源补 DLL 或安装第三方声卡。应用只打开本地文件路径，所选网络映射目录可能触发 Windows 自身的网络访问。
 - 处理外来媒体前确认来源可信。压缩媒体解析依赖系统媒体组件。及时安装 Windows 安全更新。便携包自带 .NET，不会自动受益于共享运行时的补丁，需要用复核后的新版本重建整个 ZIP。

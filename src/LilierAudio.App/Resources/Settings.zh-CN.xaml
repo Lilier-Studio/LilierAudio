@@ -16,6 +16,6 @@
  <s:String x:Key="Settings.Privacy" xml:space="preserve">录音与处理均在本机完成。应用不上传音频、不接入遥测。日志仅含本地错误类型与代码。</s:String>
  <s:String x:Key="Settings.Apply" xml:space="preserve">保存设置</s:String>
  <s:String x:Key="Settings.Cancel" xml:space="preserve">取消</s:String>
- <s:String x:Key="Settings.Repo" xml:space="preserve">目标仓库  Lilier-Studio/LilierAudio ↗</s:String>
- <s:String x:Key="Settings.RepoHint" xml:space="preserve">仅主动点击后打开浏览器，仓库可能尚未公开。</s:String>
+ <s:String x:Key="Settings.Repo" xml:space="preserve">项目仓库  Lilier-Studio/LilierAudio ↗</s:String>
+ <s:String x:Key="Settings.RepoHint" xml:space="preserve">在浏览器中打开 GitHub 项目仓库</s:String>
 </ResourceDictionary>

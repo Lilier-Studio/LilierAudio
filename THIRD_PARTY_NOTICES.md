@@ -1,6 +1,10 @@
 # Lilier Audio 0.1.0 第三方声明
 
-Copyright © 2026 利莉尔文化传媒。此为内部验证版。允许按[自研源码修改条件与品牌权益声明](ASSET_LICENSE.md)修改本项目的自研源码。该声明规定了启动页和关于页面须保留的内容。下列第三方组件独立适用各自的许可。
+Copyright © 2026 利莉尔文化传媒。允许按[自研源码修改条件与品牌权益声明](ASSET_LICENSE.md)修改本项目的自研源码。该声明规定了启动页和关于页面须保留的内容。下列第三方组件独立适用各自的许可。
+
+**使用前请阅读。** 最终用户及另获授权的分发商均须阅读并同意随附的 [Microsoft .NET Library 条款](licenses/Microsoft-NET-Library.html)及 [Windows SDK 条款](licenses/Microsoft-Windows-SDK.html)中适用于相应组件的规定。如不同意，请勿使用或分发本软件。本声明不单独授予再分发权。
+
+**Before use.** End users and separately authorized distributors must read and agree to the applicable provisions of the included [Microsoft .NET Library terms](licenses/Microsoft-NET-Library.html) and [Windows SDK terms](licenses/Microsoft-Windows-SDK.html). If you disagree, do not use or distribute this software. This notice does not grant redistribution rights.
 
 ## 随应用提供的微软组件
 
@@ -23,7 +27,7 @@ Windows x64 应用包含 .NET 10.0.16 的基础运行时、WPF 桌面运行时�
 - `coreclr.dll`、`PresentationNative_cor3.dll`、`vcruntime140_cor3.dll`、`wpfgfx_cor3.dll` 适用 [Microsoft .NET Library 条款](licenses/Microsoft-NET-Library.html)（[微软网页](https://dotnet.microsoft.com/en-us/dotnet_library_license.htm)）。
 - `D3DCompiler_47_cor3.dll` 适用 [Windows SDK 条款](licenses/Microsoft-Windows-SDK.html)（[微软网页](https://learn.microsoft.com/en-us/legal/windows-sdk/license)、[再分发清单](https://learn.microsoft.com/en-us/legal/windows-sdk/redist)）。
 
-以上微软可分发代码仅随提供实质功能的 Windows 应用提供。请保留全部声明。公开分发前，负责人需核对分发者和外部用户接受同等保护条款的安排、版权展示、赔偿义务、出口及隐私要求。软件未获得微软背书。应用无自设遥测。Windows 错误报告等系统功能受系统策略和 [Microsoft 隐私声明](https://privacy.microsoft.com/privacystatement) 约束。
+以上微软可分发代码仅随本 Windows 应用提供。请保留全部声明。分发商须履行适用的分发义务，包括要求下游分发商和最终用户同意至少提供同等保护的条款。软件未获得微软背书。应用无自设遥测。Windows 错误报告等系统功能受系统策略和 [Microsoft 隐私声明](https://privacy.microsoft.com/privacystatement) 约束。
 
 ## Ogg Vorbis
 

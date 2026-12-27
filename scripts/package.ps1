@@ -1,6 +1,6 @@
 #Requires -Version 7.4
 <#
-Builds an internal candidate only. No repository or Release write operations.
+Builds and audits a local portable ZIP. No repository or Release write operations.
 See docs/packaging.md for sources, audit scope and verification.
 #>
 [CmdletBinding()]
@@ -489,7 +489,7 @@ try {
     New-ComponentInventory (Get-Digest "$output/$archiveName") | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath "$output/SBOM.cdx.json"
     $runtimeBytes = ($rows | Where-Object Source -Like 'Microsoft.*.Runtime.*' | Measure-Object Bytes -Sum).Sum
     @(
-        'Local candidate only. No public distribution approval.'
+        "Lilier Audio $version Windows x64 portable build audit"
         "UTC: $([DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'))"
         "SDK $sdk / NuGet $nuget / Framework $runtime / win-x64"
         "PackageReference count (direct and transitive, including tests): 0"

@@ -17,5 +17,5 @@
  <s:String x:Key="Settings.Apply" xml:space="preserve">Save</s:String>
  <s:String x:Key="Settings.Cancel" xml:space="preserve">Cancel</s:String>
  <s:String x:Key="Settings.Repo" xml:space="preserve">Lilier-Studio/LilierAudio ↗</s:String>
- <s:String x:Key="Settings.RepoHint" xml:space="preserve">Open in a browser. The repository may still be private.</s:String>
+ <s:String x:Key="Settings.RepoHint" xml:space="preserve">Open the project repository on GitHub in your browser</s:String>
 </ResourceDictionary>

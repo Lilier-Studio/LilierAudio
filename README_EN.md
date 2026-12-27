@@ -1,6 +1,6 @@
 # Lilier Audio 0.1.0
 
-Windows x64 · 利莉尔文化传媒 · Internal test build
+Windows x64 portable edition · Local recording, conversion and editing · 利莉尔文化传媒
 
 ## Switch to English
 
@@ -12,7 +12,10 @@ Finish any recording, timer, conversion, recovery or export before opening Setti
 
 ## Run the portable app
 
-Verify the ZIP against a trusted copy of `SHA256SUMS.txt` with PowerShell's `Get-FileHash -Algorithm SHA256`. Extract the entire ZIP to a writable folder and run `LilierAudio.exe` as a standard user. Keep the subfolders, DLLs, notices and licenses together. This build includes .NET and Windows Desktop 10.0.16. You do not need a separate runtime, driver or codec pack. The executable is unsigned. If Windows shows a warning, check the source and file hash before proceeding. Leave security protections enabled.
+1. **Verify the download.** `LilierAudio.exe` is unsigned, so Windows SmartScreen may show a warning. In the download folder, run `Get-FileHash .\LilierAudio-v0.1.0-win-x64-portable.zip -Algorithm SHA256` in PowerShell. Compare the result with a trusted copy of `SHA256SUMS.txt`. If you cannot verify the source or the hash differs, do not run the app. Leave security protections enabled.
+2. **Extract the entire ZIP** to a writable folder. Keep all subfolders, DLLs, notices and licenses together with the executable.
+3. **Before running the app, read and agree to the applicable Microsoft license terms listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).** The accompanying license files are in `licenses/`. If you do not agree to these terms, do not use the app.
+4. Double-click the extracted `LilierAudio.exe` as a standard user. The portable edition includes .NET and Windows Desktop 10.0.16. You do not need a separate runtime, driver or codec pack.
 
 ## Record
 
@@ -46,7 +49,7 @@ Open audio on **Edit**. Drag across the waveform or enter start and end times. *
 
 **Ctrl+1 / 2 / 3** switches tabs. **Ctrl+O** opens files. **Ctrl+R** starts recording, **Ctrl+P** pauses or resumes, and **Ctrl+S** stops and saves a regular recording or saves a replay. Global shortcuts are optional.
 
-Processing runs locally. No telemetry or audio uploads. Settings, optional recent file paths and short error logs are stored under `%LOCALAPPDATA%\LilierAudio`. Clicking the repository link opens your browser. The repository may still be private.
+Processing runs locally. No telemetry or audio uploads. Settings, optional recent file paths and short error logs are stored under `%LOCALAPPDATA%\LilierAudio`. Clicking the repository link in **Settings & About** opens GitHub in your browser.
 
 ## Scope and rights
 
@@ -54,4 +57,10 @@ Tested on Windows 10 x64 build 19045. Clean Windows and Windows 11 verification 
 
 You may modify the source code authored for Lilier Audio. Do not change, remove, skip, hide or replace the startup screen. Keep the original credit, logo and rights notice for 利莉尔文化传媒 in About. Brand assets may only be displayed unchanged inside Lilier Audio. Redistribution and commercial brand rights are separate. See the [original terms](ASSET_LICENSE.md), [third-party notices](THIRD_PARTY_NOTICES.md) and `licenses/`.
 
-For feedback use the original delivery channel. Include the app version, Windows build, steps and any error code. Omit private audio and personal paths. [简体中文说明](README_ZH.md)
+## Feedback
+
+Use [GitHub Issues](https://github.com/Lilier-Studio/LilierAudio/issues) for general questions, bug reports and feature requests. For bugs, include the app version, Windows build, steps to reproduce and any error code. Omit private audio and personal file paths.
+
+**Report security concerns privately.** Follow the [project security policy](https://github.com/Lilier-Studio/LilierAudio/security/policy). Do not post vulnerability details in a public issue or any other public channel.
+
+[简体中文说明](README_ZH.md)

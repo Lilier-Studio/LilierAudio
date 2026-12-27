@@ -1,6 +1,6 @@
 # Lilier Audio 0.1.0
 
-Windows x64 本地音频工具 · 利莉尔文化传媒 · 内部测试候选版
+Windows x64 便携版 · 本地录音、转换与编辑 · 利莉尔文化传媒
 
 [English guide](README_EN.md) · Press **Ctrl+,** and choose **语言 / Language → English → Save**.
 
@@ -12,10 +12,11 @@ Windows x64 本地音频工具 · 利莉尔文化传媒 · 内部测试候选版
 
 ## 开始使用
 
-1. 取完整的 `LilierAudio-v0.1.0-win-x64-portable.zip`，用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 与可信来源的 `SHA256SUMS.txt` 对照。解压整个目录，保留语言目录、DLL 和许可文件。
-2. 双击 `LilierAudio.exe`。程序先展示利莉尔文化传媒启动页，随后自动进入录音工作区。自包含 .NET 10.0.16，普通用户运行，不需要另装 .NET、SDK、Python、Node.js、FFmpeg、虚拟声卡或其他驱动。程序不会下载组件。请勿从压缩包里单独拖出 EXE。
-3. 文件尚未数字签名，Windows 可能显示 SmartScreen 提示。请核实来源和哈希，不确定时停止运行并联系分发方。不要关闭系统防护。
-4. 点击右上角齿轮打开「设置与关于」，可通过「启动页」回看品牌画面，也可更改保存目录，默认位于系统“音乐”下的 Lilier Audio 文件夹。选择可写目录。录音只写 WAV，可以随后在转换页另存。
+1. **核对下载文件。** `LilierAudio.exe` 未经数字签名，Windows 可能显示 SmartScreen 提示。在下载目录中用 PowerShell 运行 `Get-FileHash .\LilierAudio-v0.1.0-win-x64-portable.zip -Algorithm SHA256`，将结果与可信来源的 `SHA256SUMS.txt` 对照。来源不明或哈希不符时请勿运行，也不要关闭系统防护。
+2. **完整解压 ZIP** 到可写文件夹，保留所有子目录、DLL、说明和许可文件。请勿单独取出 EXE。
+3. **运行前，请阅读并同意 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 中列出的适用微软许可条款。** 许可原文随包附在 `licenses/` 目录中。不同意这些条款，请勿使用本软件。
+4. 以普通用户身份双击解压后的 `LilierAudio.exe`。程序先展示利莉尔文化传媒启动页，随后自动进入录音工作区。便携版自带 .NET 10.0.16，无需另装 .NET、SDK、Python、Node.js、FFmpeg、虚拟声卡或其他驱动。程序不会下载组件。
+5. 点击右上角齿轮打开「设置与关于」，可通过「启动页」回看品牌画面，也可更改保存目录，默认位于系统“音乐”下的 Lilier Audio 文件夹。选择可写目录。录音只写 WAV，可以随后在转换页另存。
 
 ## 录音
 
@@ -62,7 +63,7 @@ OGG 由随包的 LilierAudio.Ogg.dll 本地处理，请保留该文件。转出�
 | 设置 | Ctrl+, |
 | 可选全局开始 / 停止，暂停 / 继续 | Ctrl+Alt+R，Ctrl+Alt+P |
 
-应用无常驻服务和遥测。功能离线运行。点击目标仓库链接才会主动请求浏览器访问该站点。设置、可选的最近 30 个文件路径、精简错误日志在 `%LOCALAPPDATA%\LilierAudio`。默认不跨会话保存最近文件。清空记录不删除作品。处理临时文件正常关闭后清理，异常退出时可能留在系统临时目录。
+应用无常驻服务和遥测。功能离线运行。点击「设置与关于」中的项目仓库链接后，程序才会在浏览器中打开 GitHub。设置、可选的最近 30 个文件路径、精简错误日志在 `%LOCALAPPDATA%\LilierAudio`。默认不跨会话保存最近文件。清空记录不删除作品。处理临时文件正常关闭后清理，异常退出时可能留在系统临时目录。
 
 ## 源码修改与品牌权益
 
@@ -72,4 +73,6 @@ Lilier Audio 免费提供，允许修改自研源码。不得修改、删除、�
 
 ## 反馈
 
-这是本地内部候选版。请通过原交付渠道联系利莉尔文化传媒，提供版本、系统 Build、操作步骤及错误码，无需提供私人录音。目标仓库 Lilier-Studio/LilierAudio 尚未由本项目公开。
+一般问题和功能建议请提交到 [GitHub Issues](https://github.com/Lilier-Studio/LilierAudio/issues)。报告故障时请附上软件版本、Windows 版本和内部版本号、复现步骤及错误码。请勿上传私人录音或包含个人信息的文件路径。
+
+**安全问题请私下报告。** 请参阅[项目安全策略](https://github.com/Lilier-Studio/LilierAudio/security/policy)，不要在公开的 Issue 或其他公共渠道披露漏洞细节。

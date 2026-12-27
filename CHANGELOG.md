@@ -1,6 +1,6 @@
 # 更新记录
 
-## 0.1.0 · 未发布
+## [0.1.0 · Windows x64 便携版](https://github.com/Lilier-Studio/LilierAudio/releases/tag/v0.1.0)
 
 - 录音、转换、编辑、设置及启动状态支持简体中文和英文。设置窗口可预览，保存后立即切换并记住选择。新增随包[英文指南](README_EN.md)。
 
