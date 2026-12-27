@@ -1,4 +1,5 @@
 NuGet VulnerabilityInfo (2 pages, 358 ranges, 4 pack IDs) no known match for 10.0.16. Sources: 2026-12-24T03:31:39Z, 2026-12-27T09:31:58Z
+PASS AudioLanguage refreshes cached codec guidance and preserves device identity
 PASS PCM 16 round trip, checkpoint and exact copy
 PASS PCM 24 round trip, checkpoint and exact copy
 PASS PCM 32 round trip, checkpoint and exact copy
@@ -30,7 +31,7 @@ PASS OGG transcode, resample, mono downmix and exact frame counts
 PASS OGG refuses damaged or chained audio before direct copy or decoding
 PASS unmodified editor export preserves IEEE float headroom and exact bytes
 PASS temporary files removed after failure and cancellation
-PASS 31, FAIL 0, SKIP 0
+PASS 32, FAIL 0, SKIP 0
 PASS synthetic only. Exact samples=1440000 L/R RMS=0.530330/0.176777, clipping detected
 SKIP Ogg Opus input: 识别媒体容器失败（0xC00D36C4）。系统无法识别媒体容器。请检查文件是否完整，极短片段建议保留 WAV。
 PASS H264+AAC MP4 -> PCM16 WAV, 96256 frames, 660 Hz
@@ -42,5 +43,5 @@ SKIP .flac / 22050 Hz / 1 ch 系统编码器不支持 22050 Hz、1 声道下的�
 SKIP .flac / 22050 Hz / 2 ch 系统编码器不支持 22050 Hz、2 声道下的所选编码参数。
 SKIP .flac / 32000 Hz / 1 ch 系统编码器不支持 32000 Hz、1 声道下的所选编码参数。
 SKIP .flac / 32000 Hz / 2 ch 系统编码器不支持 32000 Hz、2 声道下的所选编码参数。
-PASS 270, SKIP 8 parameter sets, FAIL 0, 38.83 s
+PASS 270, SKIP 8 parameter sets, FAIL 0, 38.03 s
 NuGet VulnerabilityInfo (2 pages, 358 ranges, 4 pack IDs) no known match for 10.0.16. Sources: 2026-12-24T03:31:39Z, 2026-12-27T09:31:58Z
