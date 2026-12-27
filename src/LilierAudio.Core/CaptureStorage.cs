@@ -1,3 +1,5 @@
+using static LilierAudio.Core.AudioLanguage;
+
 namespace LilierAudio.Core;
 
 public sealed partial class Capture
@@ -41,10 +43,10 @@ public sealed partial class Capture
 
     public static string Recover(string path)
     {
-        if (!IsPartial(path)) throw new InvalidDataException("请选择 Lilier Audio 的未完成录音。");
+        if (!IsPartial(path)) throw new InvalidDataException(T("请选择 Lilier Audio 的未完成录音。", "Select an unfinished Lilier Audio recording."));
         WaveWriter.Recover(path);
         using (var check = new WaveReader(path))
-            if (check.Frames == 0) throw new InvalidDataException("没有可恢复的录音数据。");
+            if (check.Frames == 0) throw new InvalidDataException(T("没有可恢复的录音数据。", "There is no recorded audio to recover."));
         return Files.Commit(path, path[..^TempSuffix.Length]);
     }
 
@@ -94,7 +96,8 @@ public sealed partial class Capture
     {
         using (var check = new WaveReader(temp))
             if (check.Frames != frames || check.Rate != Rate || check.Channels != Channels || check.Bits != _bits)
-                throw new InvalidOperationException("录音校验失败，保留临时文件以供恢复。");
+                throw new InvalidOperationException(T("录音校验失败，保留临时文件以供恢复。",
+                    "Recording verification failed. The temporary file was kept for recovery."));
         return Files.Commit(temp, temp[..^TempSuffix.Length]);
     }
 
@@ -150,8 +153,8 @@ public sealed partial class Capture
 
     public async Task<string> SaveHistoryAsync()
     {
-        if (_history == null || _stop) throw new InvalidOperationException("请先开启回溯录音。");
-        if (Interlocked.Exchange(ref _saving, 1) != 0) throw new InvalidOperationException("正在保存回溯录音。");
+        if (_history == null || _stop) throw new InvalidOperationException(T("请先开启回溯录音。", "Enable the replay buffer first."));
+        if (Interlocked.Exchange(ref _saving, 1) != 0) throw new InvalidOperationException(T("正在保存回溯录音。", "A replay is already being saved."));
         try
         {
             return await Task.Run(() =>
@@ -159,7 +162,7 @@ public sealed partial class Capture
                 float[] copy;
                 lock (_history)
                 {
-                    if (_filled == 0) throw new InvalidOperationException("暂时没有可保存的声音。");
+                    if (_filled == 0) throw new InvalidOperationException(T("暂时没有可保存的声音。", "There is no audio to save yet."));
                     copy = new float[_filled];
                     int start = (_head - _filled + _history.Length) % _history.Length;
                     int first = Math.Min(_filled, _history.Length - start);
@@ -169,7 +172,7 @@ public sealed partial class Capture
                 try
                 {
                     Directory.CreateDirectory(_directory);
-                    var temp = Path.Combine(_directory, $"{_session}-回溯-{++_segment:D3}.wav{TempSuffix}");
+                    var temp = Path.Combine(_directory, $"{_session}-{T("回溯", "Replay")}-{++_segment:D3}.wav{TempSuffix}");
                     using (var writer = new WaveWriter(temp, Rate, Channels, _bits))
                         for (int i = 0; i < copy.Length; i += 8192)
                             writer.Write(copy.AsSpan(i, Math.Min(8192, copy.Length - i)));
@@ -214,7 +217,9 @@ public sealed partial class Capture
 
     public CaptureMeter Meter(int points = 240)
     {
-        if (points is < 1 or > 16384) throw new ArgumentOutOfRangeException(nameof(points));
+        if (points is < 1 or > 16384)
+            throw new ArgumentOutOfRangeException(nameof(points),
+                T("波形点数应在 1 到 16384 之间。", "The waveform must have between 1 and 16,384 points."));
         var l = new float[points];
         var r = new float[points];
         double sumL = 0, sumR = 0;

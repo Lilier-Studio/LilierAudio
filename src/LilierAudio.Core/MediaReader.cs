@@ -1,3 +1,4 @@
+using static LilierAudio.Core.AudioLanguage;
 using static LilierAudio.Core.MediaNative;
 
 namespace LilierAudio.Core;
@@ -22,13 +23,13 @@ internal sealed unsafe class MediaReader : IAudioSource
         try
         {
             // Pass a byte stream rather than letting a string select a URL handler.
-            using var stream = new Com(MFCreateFile(1, 0, 0, Path.GetFullPath(path), out var b), b, "打开输入文件");
-            reader = new Com(MFCreateSourceReaderFromByteStream(stream, 0, out var r), r, "识别媒体容器");
+            using var stream = new Com(MFCreateFile(1, 0, 0, Path.GetFullPath(path), out var b), b, T("打开输入文件", "Opening the input file"));
+            reader = new Com(MFCreateSourceReaderFromByteStream(stream, 0, out var r), r, T("识别媒体容器", "Identifying the media container"));
             var select = (delegate* unmanaged[Stdcall]<nint, int, int, int>)reader[4];
-            Check(select(reader, -2, 0), "取消视频等非音频流");
-            Check(select(reader, FirstAudio, 1), "选择首条音轨");
+            Check(select(reader, -2, 0), T("取消视频等非音频流", "Deselecting non-audio streams"));
+            Check(select(reader, FirstAudio, 1), T("选择首条音轨", "Selecting the first audio track"));
             asFloat = SetFormat(Float) >= 0;
-            if (!asFloat) Check(SetFormat(Pcm), "加载音频解码器");
+            if (!asFloat) Check(SetFormat(Pcm), T("加载音频解码器", "Loading the audio decoder"));
             (Rate, Channels) = CurrentFormat();
             Frames = ReadDuration();
         }
@@ -55,22 +56,22 @@ internal sealed unsafe class MediaReader : IAudioSource
         nint p;
         if (get(reader, -4, 0, &p) >= 0) // MF_SOURCE_READER_FIRST_VIDEO_STREAM
         {
-            using var video = new Com(0, p, "读取视频格式");
+            using var video = new Com(0, p, T("读取视频格式", "Reading the video format"));
             return false;
         }
         if (get(reader, FirstAudio, 0, &p) < 0) return false;
-        using var audio = new Com(0, p, "读取音轨格式");
+        using var audio = new Com(0, p, T("读取音轨格式", "Reading the audio track format"));
         return audio.GetGuid(Sub) == Aac;
     }
 
     (int, int) CurrentFormat()
     {
         nint p;
-        using var type = new Com(((delegate* unmanaged[Stdcall]<nint, int, nint*, int>)reader[6])(reader, FirstAudio, &p), p, "读取解码后格式");
+        using var type = new Com(((delegate* unmanaged[Stdcall]<nint, int, nint*, int>)reader[6])(reader, FirstAudio, &p), p, T("读取解码后格式", "Reading the decoded format"));
         int rate = type.Get(RateKey), channels = type.Get(ChannelsKey);
         if (rate is < 1000 or > 768000 || channels is < 1 or > 32 ||
             type.GetGuid(Sub) != (asFloat ? Float : Pcm) || type.Get(BitsKey) != (asFloat ? 32 : 16))
-            throw new NotSupportedException("解码后的音频格式超出支持范围。");
+            throw new NotSupportedException(T("解码后的音频格式超出支持范围。", "The decoded audio format is unsupported."));
         return (rate, channels);
     }
 
@@ -101,7 +102,7 @@ internal sealed unsafe class MediaReader : IAudioSource
                 ReadBlock();
                 if (count == 0)
                 {
-                    if (++emptyReads > 1024) throw new InvalidDataException("解码器连续返回空数据。");
+                    if (++emptyReads > 1024) throw new InvalidDataException(T("解码器连续返回空数据。", "The decoder repeatedly returned empty samples."));
                     continue;
                 }
                 emptyReads = 0;
@@ -121,21 +122,21 @@ internal sealed unsafe class MediaReader : IAudioSource
         int flags;
         nint p, b;
         Check(((delegate* unmanaged[Stdcall]<nint, int, int, int*, int*, long*, nint*, int>)reader[9])
-            (reader, FirstAudio, 0, null, &flags, null, &p), "解码媒体样本");
-        using var sample = p == 0 ? null : new Com(0, p, "读取样本");
-        if ((flags & 1) != 0) throw new InvalidDataException("源文件损坏或缺少解码器。");
+            (reader, FirstAudio, 0, null, &flags, null, &p), T("解码媒体样本", "Decoding a media sample"));
+        using var sample = p == 0 ? null : new Com(0, p, T("读取样本", "Reading a media sample"));
+        if ((flags & 1) != 0) throw new InvalidDataException(T("源文件损坏或缺少解码器。", "The source file is damaged or a required decoder is missing."));
         if ((flags & 0x20) != 0 && CurrentFormat() != (Rate, Channels))
-            throw new NotSupportedException("音轨中途切换了音频格式，已停止处理。");
+            throw new NotSupportedException(T("音轨中途切换了音频格式，已停止处理。", "Processing stopped because the audio format changed during the track."));
         ended = (flags & 2) != 0;
         if (sample is null) return;
 
-        using var buffer = new Com(((delegate* unmanaged[Stdcall]<nint, nint*, int>)sample[41])(sample, &b), b, "读取解码缓冲");
+        using var buffer = new Com(((delegate* unmanaged[Stdcall]<nint, nint*, int>)sample[41])(sample, &b), b, T("读取解码缓冲", "Reading the decoded audio buffer"));
         var data = buffer.Lock(out int bytes);
         try
         {
             int width = asFloat ? 4 : 2;
             if (bytes < 0 || bytes > 16 * 1024 * 1024 || bytes % (Channels * width) != 0)
-                throw new InvalidDataException("解码器返回了异常缓冲长度。");
+                throw new InvalidDataException(T("解码器返回了异常缓冲长度。", "The decoder returned an invalid buffer length."));
             count = bytes / width;
             if (block.Length < count) block = new float[count];
             if (asFloat)

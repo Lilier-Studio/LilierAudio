@@ -1,9 +1,24 @@
+using static LilierAudio.Core.AudioLanguage;
 using System.Runtime.InteropServices;
 
 namespace LilierAudio.Core;
 
 public sealed record AudioDevice(string Id, string Name, bool IsDefault, int Rate, int Channels)
 {
+    internal int InputChannels { get; init; } = Channels;
+    private readonly string _name = Name;
+    public string Name
+    {
+        get
+        {
+            string name = string.IsNullOrEmpty(_name) ? T("音频设备", "Audio device") : _name;
+            if (InputChannels > 2)
+                name += T($"（{InputChannels} → 2 声道）", $" ({InputChannels} → 2 channels)");
+            return name;
+        }
+        init => _name = value;
+    }
+
     public override string ToString() => Name;
 }
 
@@ -35,11 +50,11 @@ public sealed partial class Capture
                     var key = new PropertyKey { Id = new("a45c254e-df1c-4efd-8020-67d146a850e0"), Index = 14 };
                     store.Get(ref key, out var value);
                     string name;
-                    try { name = value.Type == 31 ? Marshal.PtrToStringUni(value.Pointer) ?? "音频设备" : "音频设备"; }
+                    try { name = value.Type == 31 ? Marshal.PtrToStringUni(value.Pointer) ?? "" : ""; }
                     finally { PropVariantClear(ref value); }
                     var format = Open(device, out audio);
-                    if (format.InputChannels > 2) name += $"（{format.InputChannels} → 2 声道）";
-                    devices.Add(new(id, name, id == defaultId, format.Rate, format.Channels));
+                    devices.Add(new(id, name, id == defaultId, format.Rate, format.Channels)
+                        { InputChannels = format.InputChannels });
                 }
                 catch (Exception e) when (e is COMException or NotSupportedException or UnauthorizedAccessException)
                 {
@@ -149,7 +164,7 @@ public sealed partial class Capture
             if (channels is < 1 or > 32 || rate is < 8000 or > 384000 ||
                 !(tag == 3 && bits == 32 || tag == 1 && bits is 16 or 24 or 32) ||
                 Marshal.ReadInt16(ptr, 12) != channels * bits / 8)
-                throw new NotSupportedException("不支持设备的共享模式音频格式。");
+                throw new NotSupportedException(T("不支持设备的共享模式音频格式。", "The device's shared-mode audio format is unsupported."));
             if (mic.HasValue)
                 audio.Initialize(0, mic.Value ? 0 : 0x20000, 2_000_000, 0, ptr, IntPtr.Zero);
             return new(rate, channels, bits, tag == 3, FoldDown(channels, mask));

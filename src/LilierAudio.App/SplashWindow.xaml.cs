@@ -8,10 +8,19 @@ public partial class SplashWindow : Window
 {
     readonly bool preview;
 
-    internal SplashWindow(bool preview = false)
+    internal SplashWindow(bool preview = false, bool? english = null)
     {
         InitializeComponent();
         this.preview = preview;
+        bool useEnglish = english ?? English;
+        if (useEnglish)
+        {
+            Title = "Lilier Audio · Splash";
+            Status.Text = "Loading audio workspace…";
+            Dismiss.ToolTip = "Close preview (Esc)";
+            System.Windows.Automation.AutomationProperties.SetName(Dismiss, "Close preview");
+            System.Windows.Automation.AutomationProperties.SetName(Artwork, "Lilier wearing headphones at a studio microphone");
+        }
         VersionLabel.Text = "v" + typeof(App).Assembly.GetName().Version!.ToString(3);
         Wave.Data = CreateWave();
         var area = SystemParameters.WorkArea;
@@ -27,8 +36,8 @@ public partial class SplashWindow : Window
             ShowInTaskbar = false;
             Dismiss.Visibility = Visibility.Visible;
             Activity.Visibility = Visibility.Collapsed;
-            Studio.Text = "© 2026 利莉尔文化传媒 · 保留品牌与形象权益";
-            Status.Text = "允许修改自研源码，启动页须原样保留。";
+            Studio.Text = useEnglish ? "© 2026 利莉尔文化传媒 · Lilier" : "© 2026 利莉尔文化传媒 · 保留品牌与形象权益";
+            Status.Text = useEnglish ? "Keep this splash screen intact." : "允许修改自研源码，启动页须原样保留。";
         }
     }
 

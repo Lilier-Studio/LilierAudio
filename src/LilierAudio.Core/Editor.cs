@@ -1,3 +1,5 @@
+using static LilierAudio.Core.AudioLanguage;
+
 namespace LilierAudio.Core;
 
 public readonly record struct Selection(long Start, long End)
@@ -5,7 +7,8 @@ public readonly record struct Selection(long Start, long End)
     public long Length => End - Start;
     public void Check(long frames)
     {
-        if (Start < 0 || End <= Start || End > frames) throw new ArgumentException("选区超出音频范围或长度为零。");
+        if (Start < 0 || End <= Start || End > frames) throw new ArgumentException(T("选区超出音频范围或长度为零。",
+            "The selection is empty or extends beyond the audio."));
     }
 }
 
@@ -39,7 +42,8 @@ public sealed class Editor : IDisposable
             if (temporary)
             {
                 using var decoder = Conversion.Open(path);
-                if (decoder.Channels > 2) throw new NotSupportedException("请先将多声道音频转换为单声道或立体声。");
+                if (decoder.Channels > 2) throw new NotSupportedException(T("请先将多声道音频转换为单声道或立体声。",
+                    "Convert multichannel audio to mono or stereo first."));
                 using var wave = new WaveWriter(source, decoder.Rate, decoder.Channels, 32);
                 var block = new float[8192 * decoder.Channels];
                 int n;
@@ -52,7 +56,7 @@ public sealed class Editor : IDisposable
             hold = File.Open(source, FileMode.Open, FileAccess.Read, FileShare.Read);
             using var input = new WaveReader(source);
             (Rate, Channels, Frames) = (input.Rate, input.Channels, input.Frames);
-            if (Channels > 2) throw new NotSupportedException("请先在格式转换页输出为单声道或立体声。");
+            if (Channels > 2) throw new NotSupportedException(T("请先在格式转换页输出为单声道或立体声。", "Use Convert to export the audio as mono or stereo first."));
             PreferredBits = input.IsFloat ? 32 : input.Bits == 16 ? 16 : 24;
             unchangedBits = input.IsFloat || input.Bits is 16 or 24 ? input.Bits : -1;
             int bins = (int)Math.Min(Frames, 32768);
@@ -64,7 +68,9 @@ public sealed class Editor : IDisposable
 
     public Selection? Detect(double thresholdDb, int paddingMs, CancellationToken cancel = default)
     {
-        if (!double.IsFinite(thresholdDb) || thresholdDb is < -120 or > 0 || paddingMs is < 0 or > 60000) throw new ArgumentOutOfRangeException();
+        if (!double.IsFinite(thresholdDb) || thresholdDb is < -120 or > 0 || paddingMs is < 0 or > 60000)
+            throw new ArgumentOutOfRangeException(null, T("静音阈值应在 -120 至 0 dB 之间，保留时长应在 0 至 60000 毫秒之间。",
+                "Set the silence threshold between -120 and 0 dB and the padding between 0 and 60,000 ms."));
         var (_, first, last) = Analyze(All, Math.Pow(10, thresholdDb / 20), null, cancel);
         if (first < 0) return null;
         long padding = (long)paddingMs * Rate / 1000;
@@ -112,7 +118,7 @@ public sealed class Editor : IDisposable
         range.Check(Frames);
         if (!double.IsFinite(effects.GainDb) || effects.GainDb is < -96 or > 60 ||
             effects.FadeInMs is < 0 or > 60000 || effects.FadeOutMs is < 0 or > 60000)
-            throw new ArgumentOutOfRangeException(nameof(effects), "增益或淡化时长超出范围。");
+            throw new ArgumentOutOfRangeException(nameof(effects), T("增益或淡化时长超出范围。", "The gain or fade duration is out of range."));
         cancel.ThrowIfCancellationRequested();
         var peak = range == All || !effects.Normalize && Peak <= 1 && effects.GainDb <= 0
             ? Peak : Analyze(range, 0, null, cancel).peak;
@@ -191,7 +197,7 @@ public sealed class Editor : IDisposable
                 (gain, protect, written) = Process(range, effects, output, cancel, seam, false, progress, null);
             cancel.ThrowIfCancellationRequested();
             using (var verify = new WaveReader(tmp))
-                if (verify.Frames != written) throw new IOException("处理后的 WAV 校验失败。");
+                if (verify.Frames != written) throw new IOException(T("处理后的 WAV 校验失败。", "The edited WAV file failed verification."));
             return new(Files.Commit(tmp, desired), 20 * Math.Log10(gain), protect, written);
         }
         finally { File.Delete(tmp); }

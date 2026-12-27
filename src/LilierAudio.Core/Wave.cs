@@ -1,3 +1,4 @@
+using static LilierAudio.Core.AudioLanguage;
 using System.Buffers.Binary;
 using System.Text;
 
@@ -25,15 +26,15 @@ public sealed class WaveWriter : IAudioSink
     static void Validate(int rate, int channels, int bits)
     {
         if (rate is < 1000 or > 768000 || channels is < 1 or > 32 || bits is not (16 or 24 or 32))
-            throw new InvalidDataException("不支持此 WAV 参数。");
+            throw new InvalidDataException(T("不支持此 WAV 参数。", "These WAV settings are unsupported."));
     }
 
     public void Write(ReadOnlySpan<float> samples)
     {
-        if (samples.Length % channels != 0) throw new ArgumentException("音频帧不完整。");
+        if (samples.Length % channels != 0) throw new ArgumentException(T("音频帧不完整。", "The audio frame is incomplete."));
         long frames = Frames + samples.Length / channels;
         if (frames * stride > uint.MaxValue - 37)
-            throw new IOException("超出 RIFF 容量，请缩短选区或分段导出。");
+            throw new IOException(T("超出 RIFF 容量，请缩短选区或分段导出。", "The audio exceeds the RIFF size limit. Shorten the selection or export in parts."));
         while (!samples.IsEmpty)
         {
             int n = Math.Min(samples.Length, buffer.Length / (bits / 8));
@@ -102,9 +103,10 @@ public sealed class WaveWriter : IAudioSink
             BinaryPrimitives.ReadUInt16LittleEndian(h[20..]) != (bits == 32 ? 3 : 1) ||
             BinaryPrimitives.ReadUInt16LittleEndian(h[32..]) != stride ||
             BinaryPrimitives.ReadInt32LittleEndian(h[28..]) != rate * stride)
-            throw new InvalidDataException("未识别的临时文件，已保留原件。");
+            throw new InvalidDataException(T("未识别的临时文件，已保留原件。", "The temporary file was not recognized. The original file was kept."));
         long size = (stream.Length - 44) / stride * stride;
-        if (size == 0 || size > uint.MaxValue - 37) throw new InvalidDataException("没有可恢复的有效音频帧或文件过大。");
+        if (size == 0 || size > uint.MaxValue - 37) throw new InvalidDataException(T("没有可恢复的有效音频帧或文件过大。",
+            "There are no valid audio frames to recover or the file is too large."));
         Header(stream, rate, channels, bits, size);
         stream.SetLength(44 + size + (size & 1));
         stream.Flush(true);
@@ -138,14 +140,14 @@ public sealed class WaveReader : IAudioSource
         try
         {
             using var r = new BinaryReader(stream, Encoding.ASCII, true);
-            if (r.ReadUInt32() != 0x46464952) throw new InvalidDataException("不是 RIFF WAV。");
+            if (r.ReadUInt32() != 0x46464952) throw new InvalidDataException(T("不是 RIFF WAV。", "This is not a RIFF WAV file."));
             long end = r.ReadUInt32() + 8L;
-            if (r.ReadUInt32() != 0x45564157 || end > stream.Length) throw new InvalidDataException("WAV 已损坏或未写完。");
+            if (r.ReadUInt32() != 0x45564157 || end > stream.Length) throw new InvalidDataException(T("WAV 已损坏或未写完。", "The WAV file is damaged or incomplete."));
             while (stream.Position + 8 <= end)
             {
                 uint tag = r.ReadUInt32(), size = r.ReadUInt32();
                 long next = stream.Position + size;
-                if (next > end) throw new InvalidDataException("WAV 数据块被截断。");
+                if (next > end) throw new InvalidDataException(T("WAV 数据块被截断。", "A WAV chunk is truncated."));
                 if (tag == 0x20746d66 && size >= 16) // fmt
                 {
                     int codec = r.ReadUInt16();
@@ -156,7 +158,7 @@ public sealed class WaveReader : IAudioSource
                     Bits = r.ReadUInt16();
                     if (codec == 65534 && size >= 40)
                     {
-                        if (r.ReadUInt16() < 22) throw new InvalidDataException("扩展格式不完整。");
+                        if (r.ReadUInt16() < 22) throw new InvalidDataException(T("扩展格式不完整。", "The extended format data is incomplete."));
                         _ = r.ReadUInt16();
                         _ = r.ReadUInt32();
                         var subtype = new Guid(r.ReadBytes(16));
@@ -166,25 +168,28 @@ public sealed class WaveReader : IAudioSource
                     IsFloat = codec == 3;
                     if (Rate is < 1000 or > 768000 || Channels is < 1 or > 32 || stride != Channels * Bits / 8 ||
                         !(codec == 1 && Bits is 8 or 16 or 24 or 32 || IsFloat && Bits == 32))
-                        throw new InvalidDataException("仅支持 8/16/24/32 位 PCM 或 32 位浮点 WAV。");
+                        throw new InvalidDataException(T("仅支持 8/16/24/32 位 PCM 或 32 位浮点 WAV。",
+                            "Only 8-, 16-, 24- or 32-bit PCM and 32-bit floating-point WAV files are supported."));
                 }
                 if (tag == 0x61746164 && stride > 0)
                 {
-                    if (size % stride != 0 || size == 0) throw new InvalidDataException("WAV 数据为空或音频帧不完整。");
+                    if (size % stride != 0 || size == 0) throw new InvalidDataException(T("WAV 数据为空或音频帧不完整。",
+                        "The WAV data is empty or contains an incomplete audio frame."));
                     DataOffset = stream.Position;
                     Frames = size / stride;
                     return;
                 }
                 stream.Position = next + (size & 1);
             }
-            throw new InvalidDataException("找不到 WAV 音频数据。");
+            throw new InvalidDataException(T("找不到 WAV 音频数据。", "No WAV audio data was found."));
         }
         catch { stream.Dispose(); throw; }
     }
 
     public void Seek(long frame)
     {
-        if (frame < 0 || frame > Frames) throw new ArgumentOutOfRangeException(nameof(frame));
+        if (frame < 0 || frame > Frames)
+            throw new ArgumentOutOfRangeException(nameof(frame), T("指定的帧超出音频范围。", "The requested frame is outside the audio range."));
         stream.Position = DataOffset + frame * stride;
         Position = frame;
     }

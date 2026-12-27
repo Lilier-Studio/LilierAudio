@@ -32,7 +32,7 @@ try {
         $process.Refresh()
         if ($process.HasExited) { throw 'EXE exited during startup.' }
         $title = $process.MainWindowTitle
-        if ($title -eq 'Lilier Audio · 启动页' -and $null -eq $splash) { $splash = $clock.ElapsedMilliseconds }
+        if ($title -in 'Lilier Audio · 启动页','Lilier Audio · Splash' -and $null -eq $splash) { $splash = $clock.ElapsedMilliseconds }
         if ($title -eq 'Lilier Audio') { $workspace = $clock.ElapsedMilliseconds; break }
         Start-Sleep -Milliseconds 35
     }

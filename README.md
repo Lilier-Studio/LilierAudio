@@ -1,14 +1,18 @@
 # Lilier Audio
 
-A Windows x64 recorder, converter and audio editor from 利莉尔文化传媒. This local v0.1.0 candidate has a Chinese interface. Public release has not been authorized.
+A Windows x64 recorder, converter and audio editor from 利莉尔文化传媒. This local v0.1.0 candidate supports Simplified Chinese and English. Public release has not been authorized.
+
+[English quick start](README_EN.md) · [Language settings](docs/screenshots/settings-en.png) · [Record](docs/screenshots/record-en.png) · [Convert](docs/screenshots/convert-en.png) · [Edit](docs/screenshots/edit-en.png)
 
 [中文安装、使用、快捷键和兼容性](README_ZH.md) · [测试与已知限制](docs/TEST_REPORT.md) · [依赖审查](DEPENDENCY_AUDIT.md) · [构建与文件审计](docs/packaging.md)
 
-![Non-destructive editing of a generated test signal](docs/screenshots/edit.png)
+![Non-destructive editing of a generated test signal](docs/screenshots/edit-en.png)
 
 ## Run
 
 Extract the complete portable ZIP and run `LilierAudio.exe` as a regular user. The build includes .NET and Windows Desktop 10.0.16. No SDK, extra driver or external codec bundle is needed. The EXE is unsigned and may trigger SmartScreen. Verify its origin and the SHA256 before opening.
+
+For English, press **Ctrl+,** or click the gear, choose **English** under **语言 / Language**, and click **Save**. The interface updates immediately and remembers your choice.
 
 ## Scope
 

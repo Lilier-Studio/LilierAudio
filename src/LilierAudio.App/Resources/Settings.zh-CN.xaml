@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=System.Runtime">
+ <s:String x:Key="Settings.Heading" xml:space="preserve">设置与关于</s:String>
+ <s:String x:Key="Settings.Close" xml:space="preserve">关闭</s:String>
+ <s:String x:Key="Settings.Folder" xml:space="preserve">录音和导出的默认目录</s:String>
+ <s:String x:Key="Settings.Browse" xml:space="preserve">浏览</s:String>
+ <s:String x:Key="Settings.Depth" xml:space="preserve">录音格式</s:String>
+ <s:String x:Key="Settings.Format" xml:space="preserve">默认转换格式</s:String>
+ <s:String x:Key="Settings.Theme" xml:space="preserve">主题</s:String>
+ <s:String x:Key="Settings.Language" xml:space="preserve">语言 / Language</s:String>
+ <s:String x:Key="Settings.History" xml:space="preserve">在本机记住最近 30 个文件的路径</s:String>
+ <s:String x:Key="Settings.Hotkeys" xml:space="preserve">全局快捷键   Ctrl + Alt + R  开始或停止    /    Ctrl + Alt + P  暂停或继续</s:String>
+ <s:String x:Key="Settings.Shortcuts" xml:space="preserve">窗口内   Ctrl + R  录音    ·    Ctrl + P  暂停    ·    Ctrl + S  保存    ·    Ctrl + 1 / 2 / 3  切页</s:String>
+ <s:String x:Key="Settings.Notices" xml:space="preserve">第三方许可</s:String>
+ <s:String x:Key="Settings.Preview" xml:space="preserve">启动页</s:String>
+ <s:String x:Key="Settings.Rights" xml:space="preserve">允许修改自研源码。不得修改、删除、跳过、隐藏或替换启动页。&#10;须完整保留「关于」中利莉尔文化传媒的署名、标识及权益声明。&#10;利莉尔品牌、角色形象及美术素材的相关权益归利莉尔文化传媒所有。</s:String>
+ <s:String x:Key="Settings.Privacy" xml:space="preserve">录音与处理均在本机完成。应用不上传音频、不接入遥测。日志仅含本地错误类型与代码。</s:String>
+ <s:String x:Key="Settings.Apply" xml:space="preserve">保存设置</s:String>
+ <s:String x:Key="Settings.Cancel" xml:space="preserve">取消</s:String>
+ <s:String x:Key="Settings.Repo" xml:space="preserve">目标仓库  Lilier-Studio/LilierAudio ↗</s:String>
+ <s:String x:Key="Settings.RepoHint" xml:space="preserve">仅主动点击后打开浏览器，仓库可能尚未公开。</s:String>
+</ResourceDictionary>

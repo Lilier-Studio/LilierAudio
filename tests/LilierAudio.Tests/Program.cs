@@ -7,6 +7,28 @@ int passed = 0, failed = 0, skipped = 0;
 Console.WriteLine($"Windows {Environment.OSVersion.Version} / .NET {Environment.Version} / {(Environment.Is64BitProcess ? "x64" : "x86")}");
 try
 {
+    Test("AudioLanguage refreshes cached codec guidance and preserves device identity", () =>
+    {
+        bool original = AudioLanguage.English;
+        try
+        {
+            var device = new AudioDevice("endpoint-测试", "", true, 48000, 2);
+            foreach (bool english in new[] { true, false, true })
+            {
+                AudioLanguage.English = english;
+                // Three output channels are rejected before any system codec is loaded.
+                Require(Media.Bitrates(".mp3", 48000, 3).Length == 0);
+                string reason = Media.UnavailableReason(".mp3", 48000, 3);
+                Require(reason.Contains(".mp3"));
+                Require(reason.Contains(english ? "sample rate" : "采样率"));
+                Require(reason.Contains(english ? "channel count" : "声道数"));
+                Require(device.Name == (english ? "Audio device" : "音频设备"));
+                Require(device.Id == "endpoint-测试" && device.IsDefault);
+            }
+        }
+        finally { AudioLanguage.English = original; }
+    });
+
     foreach (int bits in new[] { 16, 24, 32 })
     {
         Test($"PCM {bits} round trip, checkpoint and exact copy", () =>

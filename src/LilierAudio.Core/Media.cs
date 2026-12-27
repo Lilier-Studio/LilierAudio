@@ -1,3 +1,4 @@
+using static LilierAudio.Core.AudioLanguage;
 using System.Collections.Concurrent;
 
 namespace LilierAudio.Core;
@@ -31,6 +32,15 @@ public static class Media
     sealed record Result(int[] Rates, string Error);
     static readonly ConcurrentDictionary<(string Extension, int Rate, int Channels), Lazy<Result>> Cache = new();
 
+    // Keep confirmed capabilities. Failed and in-flight probes can contain a
+    // diagnostic from the previous language, including native error details.
+    internal static void ClearProbeErrors()
+    {
+        foreach (var entry in Cache)
+            if (!entry.Value.IsValueCreated || entry.Value.Value.Rates.Length == 0)
+                Cache.TryRemove(entry);
+    }
+
     public static int[] Bitrates(string ext, int rate, int channels) => [.. Get(ext, rate, channels).Rates];
     public static string UnavailableReason(string ext, int rate, int channels) => Get(ext, rate, channels).Error;
 
@@ -51,7 +61,7 @@ public static class Media
             _ => []
         };
         if (channels is not (1 or 2) || candidates.Length == 0)
-            return new([], $"不支持 {ext} 的所选参数，请检查采样率和声道数。");
+            return new([], T($"不支持 {ext} 的所选参数，请检查采样率和声道数。", $"These settings are unsupported for {ext}. Check the sample rate and channel count."));
 
         var success = new List<int>();
         string reason = "";
@@ -71,10 +81,12 @@ public static class Media
                 try
                 {
                     using (var encoder = Create(path, rate, channels, kbps)) encoder.Write(tone);
-                    if (!CanCopy(path, ext)) throw new InvalidDataException("编码器未生成预期容器。");
+                    if (!CanCopy(path, ext)) throw new InvalidDataException(T("编码器未生成预期容器。",
+                        "The encoder did not produce the expected container format."));
                     using var decoder = Open(path);
                     if (decoder.Rate != rate || decoder.Channels != channels || decoder.Read(new float[128]) == 0)
-                        throw new InvalidDataException("容器回读时采样率、声道或音频数据不匹配。");
+                        throw new InvalidDataException(T("容器回读时采样率、声道或音频数据不匹配。",
+                            "Output verification found a mismatch in the sample rate, channel count or audio data."));
                     success.Add(kbps);
                 }
                 catch (Exception e) when (e is NotSupportedException or IOException or InvalidDataException or UnauthorizedAccessException)

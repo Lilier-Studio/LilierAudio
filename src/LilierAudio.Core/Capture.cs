@@ -1,3 +1,4 @@
+using static LilierAudio.Core.AudioLanguage;
 using System.Buffers;
 using System.Diagnostics;
 using System.Threading.Channels;
@@ -45,7 +46,7 @@ public sealed partial class Capture : IAsyncDisposable
         bool followDefault = false, int historySeconds = 0, bool privacySilence = false)
     {
         if (bits is not (16 or 24 or 32) || device.Rate is < 8000 or > 384000 || device.Channels is not (1 or 2))
-            throw new ArgumentException("录音格式无效。");
+            throw new ArgumentException(T("录音格式无效。", "The recording format is invalid."));
         _device = device;
         _directory = Path.GetFullPath(directory);
         _microphone = microphone;
@@ -55,17 +56,19 @@ public sealed partial class Capture : IAsyncDisposable
         if (historySeconds != 0)
         {
             if (historySeconds is not (15 or 30 or 60 or 300))
-                throw new ArgumentOutOfRangeException(nameof(historySeconds));
+                throw new ArgumentOutOfRangeException(nameof(historySeconds),
+                    T("回溯时长可选 15、30、60 或 300 秒。", "Choose a replay duration of 15, 30, 60 or 300 seconds."));
             long samples = (long)Rate * Channels * historySeconds;
             if (samples * sizeof(float) > 128 * 1024 * 1024)
-                throw new InvalidOperationException("所选时长超过 128 MiB 回溯上限，请缩短时长。");
+                throw new InvalidOperationException(T("所选时长超过 128 MiB 回溯上限，请缩短时长。",
+                    "The selected duration exceeds the 128 MiB replay buffer limit. Choose a shorter duration."));
             _history = new float[samples];
         }
     }
 
     public Task StartAsync()
     {
-        if (Interlocked.Exchange(ref _used, 1) != 0) throw new InvalidOperationException("请创建新录音。");
+        if (Interlocked.Exchange(ref _used, 1) != 0) throw new InvalidOperationException(T("请创建新录音。", "Start a new recording."));
         Completion = Task.Run(RunAsync);
         return _started.Task;
     }
@@ -83,13 +86,15 @@ public sealed partial class Capture : IAsyncDisposable
 
     private static string Describe(Exception ex) => (uint)ex.HResult switch
     {
-        0x80070005 => "访问被拒绝。请检查目录写入权限与系统麦克风隐私设置。",
-        0x80070070 or 0x80070027 => "磁盘空间不足，请释放空间后恢复录音。",
-        0x88890004 or 0x88890026 or 0x80070490 => "录音设备已断开或配置发生变化，请刷新设备。",
-        0x8889000A => "设备正被其他程序独占。",
-        0x88890010 => "Windows 音频服务不可用。",
+        0x80070005 => T("访问被拒绝。请检查目录写入权限与系统麦克风隐私设置。", "Access denied. Check folder permissions and microphone privacy settings in Windows."),
+        0x80070070 or 0x80070027 => T("磁盘空间不足，请释放空间后恢复录音。", "The disk is full. Free up space before recovering the recording."),
+        0x88890004 or 0x88890026 or 0x80070490 => T("录音设备已断开或配置发生变化，请刷新设备。",
+            "The recording device disconnected or its settings changed. Refresh the device list."),
+        0x8889000A => T("设备正被其他程序独占。", "Another app has exclusive access to the device."),
+        0x88890010 => T("Windows 音频服务不可用。", "The Windows Audio service is unavailable."),
         _ => ex is InvalidOperationException or NotSupportedException ? ex.Message :
-            $"录音或保存失败（0x{ex.HResult:X8}），请检查音频设备、目录权限及可用空间。"
+            T($"录音或保存失败（0x{ex.HResult:X8}），请检查音频设备、目录权限及可用空间。",
+                $"Recording or saving failed (0x{ex.HResult:X8}). Check the audio device, folder permissions and free disk space.")
     };
 
     private void Fail(Exception error)
@@ -138,7 +143,7 @@ public sealed partial class Capture : IAsyncDisposable
             try { CloseSegment(keepPartial); }
             catch (Exception ex) { Fail(ex); }
             CommitSegments();
-            _started.TrySetException(new InvalidOperationException(Error ?? "未启动录音。"));
+            _started.TrySetException(new InvalidOperationException(Error ?? T("未启动录音。", "Recording did not start.")));
         }
     }
 
@@ -155,7 +160,8 @@ public sealed partial class Capture : IAsyncDisposable
         if (queued <= 16 * 1024 * 1024 && _blocks.Writer.TryWrite(block)) return;
         Recycle(block);
         Interlocked.Add(ref _dropped, block.Frames);
-        throw new InvalidOperationException("写入速度不足，录音缓冲区溢出。已停止采集并尝试保存已有录音。");
+        throw new InvalidOperationException(T("写入速度不足，录音缓冲区溢出。已停止采集并尝试保存已有录音。",
+            "The disk could not keep up and the recording buffer overflowed. Recording stopped and the app tried to save the audio captured so far."));
     }
 
     private void Collect()
@@ -171,14 +177,15 @@ public sealed partial class Capture : IAsyncDisposable
             void CheckDevice()
             {
                 endpoint.State(out uint state);
-                if (state != 1) throw new InvalidOperationException("所选音频设备已断开。");
+                if (state != 1) throw new InvalidOperationException(T("所选音频设备已断开。", "The selected audio device disconnected."));
                 if (_followDefault && DefaultId(enumerator, _microphone) != _device.Id)
-                    throw new InvalidOperationException("系统默认设备已切换。请重新选择设备后开始录音。");
+                    throw new InvalidOperationException(T("系统默认设备已切换。请重新选择设备后开始录音。",
+                        "The default audio device changed. Select a device again before recording."));
             }
             CheckDevice();
             var mix = Open(endpoint, out audio, _microphone);
             if (mix.Rate != Rate || mix.Channels != Channels)
-                throw new InvalidOperationException("设备格式已变化，请刷新设备列表。");
+                throw new InvalidOperationException(T("设备格式已变化，请刷新设备列表。", "The device format changed. Refresh the device list."));
             var iid = typeof(IPackets).GUID;
             audio.Service(ref iid, out packets);
             audio.Start();
@@ -219,7 +226,8 @@ public sealed partial class Capture : IAsyncDisposable
         {
             long now = Clock();
             if (now - previous > 30_000_000)
-                throw new InvalidOperationException("系统休眠或音频线程长时间中断，录音已停止。");
+                throw new InvalidOperationException(T("系统休眠或音频线程长时间中断，录音已停止。",
+                    "Recording stopped because the system went to sleep or audio processing stalled."));
             previous = now;
             if (now - lastCheck >= 5_000_000)
             {
@@ -257,7 +265,8 @@ public sealed partial class Capture : IAsyncDisposable
                 try
                 {
                     if (count < 0 || count > Rate)
-                        throw new InvalidOperationException("设备返回的音频包异常，已停止录音。");
+                        throw new InvalidOperationException(T("设备返回的音频包异常，已停止录音。",
+                            "Recording stopped because the device returned an invalid audio packet."));
                     bool glitch = hasPacket && (flags & 1) != 0;
                     if (glitch) Interlocked.Increment(ref _discontinuities);
                     long start = (flags & 4) != 0 || qpc < now - 10_000_000 || qpc > now + 100_000

@@ -2,6 +2,14 @@
 
 Windows x64 本地音频工具 · 利莉尔文化传媒 · 内部测试候选版
 
+[English guide](README_EN.md) · Press **Ctrl+,** and choose **语言 / Language → English → Save**.
+
+## 切换语言
+
+默认使用简体中文。空闲时点右上角齿轮或按 **Ctrl+,**，在「语言 / Language」中选择 **English**，点 **Save** 即可。切回中文时选择「简体中文」并点「保存设置」。设置窗口可以预览，取消不影响主窗口。保存后立即生效，下次启动沿用所选语言。请先结束录音、定时计划、转换或导出等任务。
+
+利莉尔文化传媒原有署名、标识和启动页画面在两种语言下均保留。设备名称、文件路径、Windows 对话框按钮及底层错误信息可能沿用系统或原始语言。
+
 ## 开始使用
 
 1. 取完整的 `LilierAudio-v0.1.0-win-x64-portable.zip`，用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 与可信来源的 `SHA256SUMS.txt` 对照。解压整个目录，保留语言目录、DLL 和许可文件。

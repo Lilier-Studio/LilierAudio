@@ -460,7 +460,7 @@ try {
         $expected["licenses/$name"] = @{ Source=$source; SHA256=$noticePins[$name] }
         Copy-Item -LiteralPath "licenses/$name" -Destination "$publish/licenses/$name"
     }
-    foreach ($name in 'README_ZH.md','THIRD_PARTY_NOTICES.md','ASSET_LICENSE.md') {
+    foreach ($name in 'README_ZH.md','README_EN.md','THIRD_PARTY_NOTICES.md','ASSET_LICENSE.md') {
         Copy-Item -LiteralPath $name -Destination "$publish/$name"
         $expected[$name] = @{ Source='Lilier Audio documentation'; SHA256=Get-Digest $name }
     }

@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=System.Runtime">
+ <s:String x:Key="Settings.Heading" xml:space="preserve">Settings &amp; About</s:String>
+ <s:String x:Key="Settings.Close" xml:space="preserve">Close</s:String>
+ <s:String x:Key="Settings.Folder" xml:space="preserve">Default folder for recordings and exports</s:String>
+ <s:String x:Key="Settings.Browse" xml:space="preserve">Browse</s:String>
+ <s:String x:Key="Settings.Depth" xml:space="preserve">Recording format</s:String>
+ <s:String x:Key="Settings.Format" xml:space="preserve">Default conversion format</s:String>
+ <s:String x:Key="Settings.Theme" xml:space="preserve">Theme</s:String>
+ <s:String x:Key="Settings.Language" xml:space="preserve">Language</s:String>
+ <s:String x:Key="Settings.History" xml:space="preserve">Remember the last 30 file paths on this computer</s:String>
+ <s:String x:Key="Settings.Hotkeys" xml:space="preserve">Global keys   Ctrl+Alt+R  Start/stop   ·   Ctrl+Alt+P  Pause/resume</s:String>
+ <s:String x:Key="Settings.Shortcuts" xml:space="preserve">In app   Ctrl+R  Record   ·   Ctrl+P  Pause   ·   Ctrl+S  Save   ·   Ctrl+1 / 2 / 3  Switch tabs</s:String>
+ <s:String x:Key="Settings.Notices" xml:space="preserve">Licenses</s:String>
+ <s:String x:Key="Settings.Preview" xml:space="preserve">Splash screen</s:String>
+ <s:String x:Key="Settings.Rights" xml:space="preserve">You may modify our code. Do not change, remove, skip, hide or replace the splash screen. Keep the credit, logo and rights notice in About. 利莉尔文化传媒 retains all rights to the Lilier brand, character and artwork.</s:String>
+ <s:String x:Key="Settings.Privacy" xml:space="preserve">No uploads or telemetry. Error types and codes are logged locally.</s:String>
+ <s:String x:Key="Settings.Apply" xml:space="preserve">Save</s:String>
+ <s:String x:Key="Settings.Cancel" xml:space="preserve">Cancel</s:String>
+ <s:String x:Key="Settings.Repo" xml:space="preserve">Lilier-Studio/LilierAudio ↗</s:String>
+ <s:String x:Key="Settings.RepoHint" xml:space="preserve">Open in a browser. The repository may still be private.</s:String>
+</ResourceDictionary>

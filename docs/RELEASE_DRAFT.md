@@ -2,7 +2,9 @@
 
 **状态为内部验收，未经负责人授权请勿发布。** 未创建远程仓库或 GitHub Release。
 
-面向 Windows x64 的中文离线音频工具。选取系统播放设备或麦克风录制 WAV，剪去首尾静音并试听效果，按需批量导出音频。录音和编辑保留原件，支持本地 Ogg Vorbis 导入和导出，其他压缩格式按 Windows 编解码能力提供。
+面向 Windows x64 的中英双语离线音频工具。选取系统播放设备或麦克风录制 WAV，剪去首尾静音并试听效果，按需批量导出音频。录音和编辑保留原件，支持本地 Ogg Vorbis 导入和导出，其他压缩格式按 Windows 编解码能力提供。
+
+默认使用简体中文，在设置中切换语言后无需重启。For English, press **Ctrl+,** and select **语言 / Language → English → Save**. See the [English guide](../README_EN.md).
 
 启动时展示利莉尔文化传媒的头图和白色品牌标识，随后自动进入录音工作区。图片已内嵌，离线可用。
 

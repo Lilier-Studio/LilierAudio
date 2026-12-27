@@ -28,6 +28,7 @@ public partial class MainWindow : Window
         makeCapture = factory ?? ((device, mic, folder, bits, follow, seconds) =>
             new Core.Capture(device, mic, folder, bits, follow, seconds));
         this.prefs = prefs;
+        App.ApplyLanguage(prefs.LanguageCode);
         InitializeComponent();
         var area = SystemParameters.WorkArea;
         if (area.Width > 0 && area.Height > 0)
@@ -75,13 +76,13 @@ public partial class MainWindow : Window
 
     internal static void ShowFolder(string folder)
     {
-        if (!Directory.Exists(folder)) throw new DirectoryNotFoundException("目录不存在。");
+        if (!Directory.Exists(folder)) throw new DirectoryNotFoundException(T("目录不存在。", "Folder not found."));
         Process.Start(new ProcessStartInfo(Path.GetFullPath(folder)) { UseShellExecute = true });
     }
 
-    internal static string? PickFolder(Window owner, string existing)
+    internal static string? PickFolder(Window owner, string existing, bool? english = null)
     {
-        var choose = new OpenFolderDialog { Title = "选择保存目录", Multiselect = false };
+        var choose = new OpenFolderDialog { Title = (english ?? English) ? "Choose a folder" : "选择保存目录", Multiselect = false };
         if (Directory.Exists(existing)) choose.InitialDirectory = existing;
         return choose.ShowDialog(owner) == true ? choose.FolderName : null;
     }
@@ -91,8 +92,8 @@ public partial class MainWindow : Window
         var files = new OpenFileDialog
         {
             Multiselect = multiple,
-            Filter = "音频或视频|*.wav;*.mp3;*.m4a;*.aac;*.flac;*.mp4;*.ogg;*.opus|所有文件|*.*",
-            Title = "选择本地文件"
+            Filter = T("音频或视频", "Audio or video") + "|*.wav;*.mp3;*.m4a;*.aac;*.flac;*.mp4;*.ogg;*.opus|" + T("所有文件", "All files") + "|*.*",
+            Title = T("选择本地文件", "Choose local files")
         };
         return files.ShowDialog(owner) == true ? files.FileNames : [];
     }
@@ -119,11 +120,11 @@ public partial class MainWindow : Window
         ConvertPage.Visibility = ConvertTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         EditPage.Visibility = EditTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (EditPage.Visibility != Visibility.Visible) StopPlayback();
-        if (scheduled != null) Info($"定时录音已启用，预计 {scheduled:HH:mm:ss} 开始。");
-        else if (capture != null) Info("录音仍在进行。点击右上角的录音状态可返回录音控制。");
-        else if (RecTab.IsChecked == true) Info("录音保存为 WAV，使用设备的原始采样率。");
-        else if (ConvertTab.IsChecked == true) Info("拖入多个文件加入转换队列，完成后可打开输出目录。");
-        else Info("拖动选择保留范围，试听效果后导出选区。");
+        if (scheduled != null) Info(T($"定时录音已启用，预计 {scheduled:HH:mm:ss} 开始。", $"Recording is scheduled for {scheduled:HH:mm:ss}."));
+        else if (capture != null) Info(T("录音仍在进行。点击右上角的录音状态可返回录音控制。", "Recording is active. Click the status at the top right to return to the recorder."));
+        else if (RecTab.IsChecked == true) Info(T("录音保存为 WAV，使用设备的原始采样率。", "Recordings use WAV at the device’s native sample rate."));
+        else if (ConvertTab.IsChecked == true) Info(T("拖入多个文件加入转换队列，完成后可打开输出目录。", "Drop files to queue them. Open the output folder when conversion finishes."));
+        else Info(T("拖动选择保留范围，试听效果后导出选区。", "Drag to select the audio to keep, preview the effects, then export."));
     }
     void GoRecord(object sender, RoutedEventArgs e) => RecTab.IsChecked = true;
     void Minimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
@@ -133,17 +134,26 @@ public partial class MainWindow : Window
     void Settings(object sender, RoutedEventArgs e)
     {
         if (!SettingsButton.IsEnabled) return;
-        if (capture != null || scheduled != null || changing || savingHistory || recovering) { Info("录音期间参数已锁定，请先停止录音。"); return; }
-        if (conversion != null || editing != null) { Info("请在当前任务结束后更改设置。"); return; }
+        if (capture != null || scheduled != null || changing || savingHistory || recovering) { Info(T("录音期间参数已锁定，请先停止录音。", "Finish recording or cancel the timer before changing settings.")); return; }
+        if (conversion != null || editing != null || loadingJobs) { Info(T("请在当前任务结束后更改设置。", "Wait for the current task to finish before changing settings.")); return; }
         prefs.Depth = Depth.SelectedIndex;
+        var previous = (prefs.LanguageCode, prefs.DirectoryPath, prefs.DefaultFormat, prefs.GlobalKeys);
         var dialog = new SettingsWindow(prefs, available.Select(x => x[1..].ToUpperInvariant()).ToArray()) { Owner = this };
         if (dialog.ShowDialog() != true) return;
         Depth.SelectedIndex = prefs.Depth;
         App.Theme(prefs.Theme);
-        Format.SelectedIndex = Math.Max(0, available.IndexOf(prefs.DefaultFormat));
-        UpdateFolders(true);
-        Info("设置已更新。");
-        BindKeys();
+        if (previous.LanguageCode != prefs.LanguageCode)
+        {
+            App.ApplyLanguage(prefs.LanguageCode);
+            RefreshRecorderLanguage();
+            RefreshQueueLanguage();
+            RefreshEditorLanguage();
+        }
+        if (previous.DefaultFormat != prefs.DefaultFormat)
+            Format.SelectedIndex = Math.Max(0, available.IndexOf(prefs.DefaultFormat));
+        UpdateFolders(previous.DirectoryPath != prefs.DirectoryPath);
+        Info(T("设置已更新。", "Settings updated."));
+        if (previous.GlobalKeys != prefs.GlobalKeys) BindKeys();
         SavePreferences();
         CheckRecovery();
     }
@@ -151,7 +161,7 @@ public partial class MainWindow : Window
     {
         prefs.Depth = Depth.SelectedIndex;
         prefs.Recent = prefs.Remember ? [.. recent] : [];
-        if (!prefs.Save()) Info("无法写入本地设置，本次更改仅在当前窗口生效。", true);
+        if (!prefs.Save()) Info(T("无法写入本地设置，本次更改仅在当前窗口生效。", "Could not save settings. Changes apply only to this session."), true);
     }
 
     void UpdateFolders(bool includeExports)
@@ -200,7 +210,7 @@ public partial class MainWindow : Window
         recent.Clear();
         DisplayHistory();
         SavePreferences();
-        Info("已清空最近记录，磁盘文件保持不变。");
+        Info(T("已清空最近记录，磁盘文件保持不变。", "Recent list cleared. Files remain on disk."));
     }
     string? Selected => Recent.SelectedIndex is int i && i >= 0 && i < recent.Count ? recent[i] : null;
     void RecentSelected(object sender, RoutedEventArgs e) => Recent.ToolTip = Selected;
@@ -278,7 +288,7 @@ public partial class MainWindow : Window
         {
             prefs.GlobalKeys = false;
             ReleaseKeys(h);
-            MessageBox.Show(this, "全局快捷键被占用或注册失败，已关闭。窗口内快捷键仍可使用。", "快捷键");
+            MessageBox.Show(this, T("全局快捷键被占用或注册失败，已关闭。窗口内快捷键仍可使用。", "Global shortcuts were unavailable and have been turned off. In-app shortcuts still work."), T("快捷键", "Shortcuts"));
         }
     }
 
@@ -314,10 +324,10 @@ public partial class MainWindow : Window
         if (finalClose || !IsLoaded) return;
         e.Cancel = true;
         if (exiting || changing || savingHistory) return;
-        if (scheduled != null && !Confirm("定时录音尚未开始。要取消计划并退出吗？")) return;
-        if (capture != null && !Confirm(historySeconds == 0 ? "正在录音。停止并保存后退出？\n选择“否”继续录音。" :
-            "正在回溯录音。退出会清空尚未保存的声音，是否退出？")) return;
-        if ((conversion != null || editing != null) && !Confirm("仍有音频任务在运行，是否取消任务并退出？")) return;
+        if (scheduled != null && !Confirm(T("定时录音尚未开始。要取消计划并退出吗？", "Cancel the scheduled recording and quit?"))) return;
+        if (capture != null && !Confirm(historySeconds == 0 ? T("正在录音。停止并保存后退出？\n选择“否”继续录音。", "Stop recording, save and quit?\nChoose No to keep recording.") :
+            T("正在回溯录音。退出会清空尚未保存的声音，是否退出？", "The replay buffer is active. Quit and discard unsaved audio?"))) return;
+        if ((conversion != null || editing != null) && !Confirm(T("仍有音频任务在运行，是否取消任务并退出？", "Audio tasks are still running. Cancel them and quit?"))) return;
         exiting = true;
         IsEnabled = false;
         StopPlayback();

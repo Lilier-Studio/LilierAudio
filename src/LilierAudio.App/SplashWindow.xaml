@@ -21,7 +21,7 @@
      </LinearGradientBrush>
     </Rectangle.Fill>
    </Rectangle>
-   <Image Source="{StaticResource Portrait}" Width="516" Height="516" HorizontalAlignment="Right"
+   <Image x:Name="Artwork" Source="{StaticResource Portrait}" Width="516" Height="516" HorizontalAlignment="Right"
           VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality"
           AutomationProperties.Name="戴着耳机的利莉尔在录音棚的话筒前">
     <Image.OpacityMask>

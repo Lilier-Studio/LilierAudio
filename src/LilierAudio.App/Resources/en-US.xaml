@@ -2,4 +2,137 @@
  <s:String x:Key="RecordPage">Record</s:String>
  <s:String x:Key="ConvertPage">Convert</s:String>
  <s:String x:Key="EditPage">Edit</s:String>
+ <s:String x:Key="Main.RecordTip" xml:space="preserve">Record  Ctrl+1</s:String>
+ <s:String x:Key="Main.ConvertTip" xml:space="preserve">Convert  Ctrl+2</s:String>
+ <s:String x:Key="Main.EditTip" xml:space="preserve">Edit  Ctrl+3</s:String>
+ <s:String x:Key="Main.SettingsTip" xml:space="preserve">Settings and About  Ctrl+,</s:String>
+ <s:String x:Key="Main.Settings">Settings</s:String>
+ <s:String x:Key="Main.Minimize">Minimize</s:String>
+ <s:String x:Key="Main.Maximize">Maximize or restore</s:String>
+ <s:String x:Key="Main.Close">Close</s:String>
+
+ <s:String x:Key="Main.RefreshDevices">Refresh devices</s:String>
+ <s:String x:Key="Main.Source">Audio source</s:String>
+ <s:String x:Key="Main.SystemAudio">System audio</s:String>
+ <s:String x:Key="Main.Loopback">WASAPI loopback</s:String>
+ <s:String x:Key="Main.Microphone">Microphone</s:String>
+ <s:String x:Key="Main.InputOnly">Record input only</s:String>
+ <s:String x:Key="Main.PlaybackDevice">Playback device</s:String>
+ <s:String x:Key="Main.Device">Audio device</s:String>
+ <s:String x:Key="Main.Change">Change</s:String>
+ <s:String x:Key="Main.SaveLocation">Save to</s:String>
+ <s:String x:Key="Main.LiveWaveform">Live waveform</s:String>
+ <s:String x:Key="Main.Ready">Ready</s:String>
+ <s:String x:Key="Main.PeakEmpty" xml:space="preserve">Peak  −∞ dBFS</s:String>
+ <s:String x:Key="Main.StartTip" xml:space="preserve">Start recording  Ctrl+R</s:String>
+ <s:String x:Key="Main.Start">Record</s:String>
+ <s:String x:Key="Main.PauseTip" xml:space="preserve">Pause or resume  Ctrl+P</s:String>
+ <s:String x:Key="Main.Pause">Pause</s:String>
+ <s:String x:Key="Main.StopTip" xml:space="preserve">Stop and save  Ctrl+S</s:String>
+ <s:String x:Key="Main.Stop">Stop</s:String>
+ <s:String x:Key="Main.Cancel">Cancel</s:String>
+ <s:String x:Key="Main.RecordingOptions">Record settings</s:String>
+ <s:String x:Key="Main.DeviceFormat">Native device format</s:String>
+ <s:String x:Key="Main.Reading">Reading…</s:String>
+ <s:String x:Key="Main.OutputDepth">Output bit depth</s:String>
+ <s:String x:Key="Main.RecordingDepth">Recording bit depth</s:String>
+ <s:String x:Key="Main.Delay">Start delay</s:String>
+ <s:String x:Key="Main.Now">Now</s:String>
+ <s:String x:Key="Main.Delay10s">10 sec</s:String>
+ <s:String x:Key="Main.Delay1m">1 min</s:String>
+ <s:String x:Key="Main.Delay5m">5 min</s:String>
+ <s:String x:Key="Main.Delay15m">15 min</s:String>
+ <s:String x:Key="Main.Delay30m">30 min</s:String>
+ <s:String x:Key="Main.Delay60m">60 min</s:String>
+ <s:String x:Key="Main.Duration">Duration</s:String>
+ <s:String x:Key="Main.TimedStop">Stop after</s:String>
+ <s:String x:Key="Main.NoLimit">No limit</s:String>
+ <s:String x:Key="Main.Duration1m">1 min</s:String>
+ <s:String x:Key="Main.Duration5m">5 min</s:String>
+ <s:String x:Key="Main.Duration15m">15 min</s:String>
+ <s:String x:Key="Main.Duration30m">30 min</s:String>
+ <s:String x:Key="Main.Duration60m">60 min</s:String>
+ <s:String x:Key="Main.Duration120m">120 min</s:String>
+ <s:String x:Key="Main.ReplayBuffer">Replay buffer</s:String>
+ <s:String x:Key="Main.ReplayOff">Off</s:String>
+ <s:String x:Key="Main.Replay15s">Last 15 seconds</s:String>
+ <s:String x:Key="Main.Replay30s">Last 30 seconds</s:String>
+ <s:String x:Key="Main.Replay60s">Last 60 seconds</s:String>
+ <s:String x:Key="Main.Replay300s">Last 300 seconds</s:String>
+ <s:String x:Key="Main.RegularRecording">Recordings are saved to disk as you go.</s:String>
+ <s:String x:Key="Main.ClearRecent">Clear list</s:String>
+ <s:String x:Key="Main.Recover">Recover recordings</s:String>
+ <s:String x:Key="Main.RecentFiles">Recent files</s:String>
+ <s:String x:Key="Main.EditRecent">Play and edit</s:String>
+ <s:String x:Key="Main.ConvertRecent">Add to queue</s:String>
+ <s:String x:Key="Main.OpenFolder">Open folder</s:String>
+ <s:String x:Key="Main.RecentEmpty">Recordings and exports appear here for playback, editing and conversion.</s:String>
+
+ <s:String x:Key="Main.Remove">Remove</s:String>
+ <s:String x:Key="Main.Clear">Clear</s:String>
+ <s:String x:Key="Main.AddTip" xml:space="preserve">Add files  Ctrl+O</s:String>
+ <s:String x:Key="Main.AddFiles">Add files</s:String>
+ <s:String x:Key="Main.FileQueue">File queue</s:String>
+ <s:String x:Key="Main.FileName">File name</s:String>
+ <s:String x:Key="Main.SourceFormat">Source</s:String>
+ <s:String x:Key="Main.Target">Target</s:String>
+ <s:String x:Key="Main.Progress">Progress</s:String>
+ <s:String x:Key="Main.ConversionQueue">Conversion queue</s:String>
+ <s:String x:Key="Main.DropHint">Drop audio files here</s:String>
+ <s:String x:Key="Main.ChooseFiles">Choose files</s:String>
+ <s:String x:Key="Main.QueuePlaceholder">Select a file for details. Existing files are never overwritten.</s:String>
+ <s:String x:Key="Main.OpenOutput">Open output folder</s:String>
+ <s:String x:Key="Main.QueueEmpty">Waiting for files</s:String>
+ <s:String x:Key="Main.OutputOptions">Output settings</s:String>
+ <s:String x:Key="Main.TargetFormat">Output format</s:String>
+ <s:String x:Key="Main.SampleRate">Sample rate</s:String>
+ <s:String x:Key="Main.Channels">Channels</s:String>
+ <s:String x:Key="Main.KeepOriginal">Original</s:String>
+ <s:String x:Key="Main.Mono">Mono</s:String>
+ <s:String x:Key="Main.Stereo">Stereo</s:String>
+ <s:String x:Key="Main.WaveDepth">WAV bit depth</s:String>
+ <s:String x:Key="Main.Quality">Bit depth or bitrate</s:String>
+ <s:String x:Key="Main.OutputFolder">Output folder</s:String>
+ <s:String x:Key="Main.Browse">Browse</s:String>
+ <s:String x:Key="Main.CopyUnchanged">Copy if settings match</s:String>
+ <s:String x:Key="Main.Join">Join files in queue order</s:String>
+ <s:String x:Key="Main.CollisionHint">Duplicate names are numbered automatically.</s:String>
+ <s:String x:Key="Main.ConvertStart">Start conversion</s:String>
+
+ <s:String x:Key="Main.OpenAudio">Open audio</s:String>
+ <s:String x:Key="Main.Waveform">Waveform preview</s:String>
+ <s:String x:Key="Main.ZoomOut">Zoom out</s:String>
+ <s:String x:Key="Main.ZoomFit">Fit waveform to view</s:String>
+ <s:String x:Key="Main.ZoomIn">Zoom in</s:String>
+ <s:String x:Key="Main.EditHint">Drop a file here or open local audio</s:String>
+ <s:String x:Key="Main.EditEmpty">Choose audio to edit</s:String>
+ <s:String x:Key="Main.SelectAll">Select all</s:String>
+ <s:String x:Key="Main.RangeHint">Drag to select and scroll to zoom</s:String>
+ <s:String x:Key="Main.From" xml:space="preserve">Start  ·  mm:ss.mmm</s:String>
+ <s:String x:Key="Main.SelectionStart">Selection start</s:String>
+ <s:String x:Key="Main.Until" xml:space="preserve">End  ·  mm:ss.mmm</s:String>
+ <s:String x:Key="Main.SelectionEnd">Selection end</s:String>
+ <s:String x:Key="Main.SelectionLength">Selection length</s:String>
+ <s:String x:Key="Main.Split">Split at selection start</s:String>
+ <s:String x:Key="Main.SplitTip">Split at the start of the selection and save two WAV files without effects.</s:String>
+ <s:String x:Key="Main.Play">Play selection</s:String>
+ <s:String x:Key="Main.Seam">Loop seam</s:String>
+ <s:String x:Key="Main.Reset">Reset</s:String>
+ <s:String x:Key="Main.TrimSilence">Trim silence at both ends</s:String>
+ <s:String x:Key="Main.Threshold">Threshold (dBFS)</s:String>
+ <s:String x:Key="Main.SilenceThreshold">Silence threshold</s:String>
+ <s:String x:Key="Main.Padding">Padding (ms)</s:String>
+ <s:String x:Key="Main.PaddingName">Padding at each end</s:String>
+ <s:String x:Key="Main.Detect">Detect and preview selection</s:String>
+ <s:String x:Key="Main.Effects">Gain and fades</s:String>
+ <s:String x:Key="Main.Gain">Gain</s:String>
+ <s:String x:Key="Main.GainLabel">Gain (dB)</s:String>
+ <s:String x:Key="Main.Normalize">Normalize peak to −1 dBFS</s:String>
+ <s:String x:Key="Main.FadeIn">Fade in (ms)</s:String>
+ <s:String x:Key="Main.FadeInName">Fade-in duration</s:String>
+ <s:String x:Key="Main.FadeOut">Fade out (ms)</s:String>
+ <s:String x:Key="Main.FadeOutName">Fade-out duration</s:String>
+ <s:String x:Key="Main.GainHint">Export the selection as a new WAV and keep the original.</s:String>
+ <s:String x:Key="Main.Export">Export selection as WAV</s:String>
+ <s:String x:Key="Main.LoadingDevices">Loading audio devices…</s:String>
 </ResourceDictionary>

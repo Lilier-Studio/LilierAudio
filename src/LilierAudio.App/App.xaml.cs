@@ -1,3 +1,4 @@
+global using static LilierAudio.Core.AudioLanguage;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
@@ -17,6 +18,8 @@ public partial class App : Application
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         try
         {
+            var settings = Preferences.Read();
+            ApplyLanguage(settings.LanguageCode);
             var splash = new SplashWindow();
             MainWindow = splash;
             splash.Show();
@@ -24,12 +27,12 @@ public partial class App : Application
             if (!splash.IsVisible) return;
             var minimum = Task.Delay(1350);
             var limit = Task.Delay(2000);
-            var studio = new MainWindow();
-            splash.SetStatus("正在检测音频设备和编码器…");
+            var studio = new MainWindow(settings);
+            splash.SetStatus(T("正在检测音频设备和编码器…", "Checking devices and codecs…"));
             var initialization = studio.PrepareAudioAsync();
             // A slow endpoint or codec can continue probing inside the workspace.
             await Task.WhenAny(initialization, limit);
-            if (initialization.IsCompletedSuccessfully) splash.SetStatus("正在打开录音工作区…");
+            if (initialization.IsCompletedSuccessfully) splash.SetStatus(T("正在打开录音工作区…", "Opening the recorder…"));
             await minimum;
             if (!splash.IsVisible) return;
             MainWindow = studio;
@@ -40,7 +43,8 @@ public partial class App : Application
         catch (Exception ex)
         {
             Fault("startup", ex);
-            MessageBox.Show("无法启动 Lilier Audio。请确认便携包已完整解压。", "Lilier Audio",
+            MessageBox.Show(T("无法启动 Lilier Audio。请确认便携包已完整解压。",
+                "Lilier Audio could not start. Make sure you extracted the entire ZIP file."), "Lilier Audio",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
@@ -48,6 +52,29 @@ public partial class App : Application
 
     internal static readonly string Data = Path.Combine(Environment.GetFolderPath(
         Environment.SpecialFolder.LocalApplicationData), "LilierAudio");
+
+    internal static ResourceDictionary Strings(string name) => new()
+    {
+        Source = new Uri($"/LilierAudio;component/Resources/{name}.xaml", UriKind.Relative)
+    };
+
+    internal static void ApplyLanguage(string code)
+    {
+        code = code == "en-US" ? "en-US" : "zh-CN";
+        var dictionaries = Current.Resources.MergedDictionaries;
+        var previous = dictionaries.FirstOrDefault(d =>
+            d.Source?.OriginalString.EndsWith("Resources/zh-CN.xaml", StringComparison.OrdinalIgnoreCase) == true ||
+            d.Source?.OriginalString.EndsWith("Resources/en-US.xaml", StringComparison.OrdinalIgnoreCase) == true);
+        if (previous?.Source?.OriginalString.EndsWith($"/{code}.xaml", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            English = code == "en-US";
+            return;
+        }
+        var strings = Strings(code);
+        English = code == "en-US";
+        if (previous == null) dictionaries.Add(strings);
+        else dictionaries[dictionaries.IndexOf(previous)] = strings;
+    }
 
     internal static void Fault(string context, Exception e)
     {
@@ -79,22 +106,26 @@ internal sealed class Preferences
     public string DefaultFormat { get; set; } = ".wav";
     public int Depth { get; set; } = 1;
     public int Theme { get; set; }
+    public string LanguageCode { get; set; } = "zh-CN";
     public bool GlobalKeys { get; set; }
     public bool Remember { get; set; }
     public List<string> Recent { get; set; } = [];
 
     static string Location => Path.Combine(App.Data, "settings.json");
-    public static Preferences Read()
+    public static Preferences Read() => ReadFrom(Location);
+
+    internal static Preferences ReadFrom(string file)
     {
         try
         {
-            if (File.Exists(Location) && new FileInfo(Location).Length < 524288 &&
-                JsonSerializer.Deserialize<Preferences>(File.ReadAllText(Location)) is { } p)
+            if (File.Exists(file) && new FileInfo(file).Length < 524288 &&
+                JsonSerializer.Deserialize<Preferences>(File.ReadAllText(file)) is { } p)
             {
                 if (!Path.IsPathFullyQualified(p.DirectoryPath)) return new();
                 if (p.DefaultFormat is not (".mp3" or ".m4a" or ".aac" or ".flac" or ".ogg" or ".wav")) p.DefaultFormat = ".wav";
                 p.Depth = Math.Clamp(p.Depth, 0, 2);
                 p.Theme = Math.Clamp(p.Theme, 0, 1);
+                if (p.LanguageCode != "en-US") p.LanguageCode = "zh-CN";
                 p.Recent = p.Remember ? (p.Recent ?? []).Where(Path.IsPathFullyQualified).Take(30).ToList() : [];
                 return p;
             }
@@ -104,15 +135,16 @@ internal sealed class Preferences
     }
     internal bool SaveToDisk { get; init; } = true;
 
-    public bool Save()
+    public bool Save() => !SaveToDisk || SaveTo(Location);
+
+    internal bool SaveTo(string file)
     {
-        if (!SaveToDisk) return true;
         try
         {
-            Directory.CreateDirectory(App.Data);
-            string temp = Location + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            string temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
             File.WriteAllText(temp, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
-            File.Move(temp, Location, true);
+            File.Move(temp, file, true);
             return true;
         }
         catch (Exception e) { App.Fault("save-settings", e); return false; }

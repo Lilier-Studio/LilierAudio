@@ -1,3 +1,4 @@
+using static LilierAudio.Core.AudioLanguage;
 using System.Runtime.InteropServices;
 
 namespace LilierAudio.Core;
@@ -26,7 +27,7 @@ public sealed unsafe class Playback : IAudioSink
     public Playback(int rate, int channels, CancellationToken token)
     {
         if (rate is < 1000 or > 768000 || channels is not (1 or 2))
-            throw new ArgumentException("试听仅支持单声道或双声道音频。");
+            throw new ArgumentException(T("试听仅支持单声道或双声道音频。", "Preview supports only mono or stereo audio."));
         token.ThrowIfCancellationRequested();
         _channels = channels;
         _samplesPerBlock = Math.Max(1, rate / 50) * channels;
@@ -71,7 +72,7 @@ public sealed unsafe class Playback : IAudioSink
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
         _token.ThrowIfCancellationRequested();
         if (samples.Length % _channels != 0)
-            throw new ArgumentException("试听数据包含不完整音频帧。", nameof(samples));
+            throw new ArgumentException(T("试听数据包含不完整音频帧。", "The preview contains an incomplete audio frame."), nameof(samples));
         while (!samples.IsEmpty)
         {
             WaitForRoom(Capacity);
@@ -128,7 +129,7 @@ public sealed unsafe class Playback : IAudioSink
             }
             if (_queued < limit) return;
             if (WaitHandle.WaitAny(_wait, 3000) == WaitHandle.WaitTimeout)
-                throw new TimeoutException("播放设备长时间未响应，请检查设备连接。");
+                throw new TimeoutException(T("播放设备长时间未响应，请检查设备连接。", "The playback device timed out. Check its connection."));
         }
     }
 
@@ -137,10 +138,12 @@ public sealed unsafe class Playback : IAudioSink
         if (code == 0) return;
         throw new InvalidOperationException(code switch
         {
-            32 => "播放设备不支持此格式，可先转换为 44.1 或 48 kHz 的单声道或立体声。",
-            4 => "播放设备忙，请检查其他程序是否独占了设备。",
-            2 or 5 or 6 => "播放设备不可用，请检查默认播放设备和 Windows 音频服务。",
-            _ => $"系统音频试听失败（waveOut 错误 {code}）。"
+            32 => T("播放设备不支持此格式，可先转换为 44.1 或 48 kHz 的单声道或立体声。",
+                "The playback device does not support this format. Try converting to mono or stereo at 44.1 or 48 kHz."),
+            4 => T("播放设备忙，请检查其他程序是否独占了设备。", "The playback device is busy. Check whether another app has exclusive access."),
+            2 or 5 or 6 => T("播放设备不可用，请检查默认播放设备和 Windows 音频服务。",
+                "The playback device is unavailable. Check the default playback device and the Windows Audio service."),
+            _ => T($"系统音频试听失败（waveOut 错误 {code}）。", $"Audio preview failed (waveOut error {code}).")
         });
     }
 

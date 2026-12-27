@@ -1,3 +1,5 @@
+using static LilierAudio.Core.AudioLanguage;
+
 namespace LilierAudio.Core;
 
 public sealed record ExportOptions(string Extension = ".wav", int Rate = 0, int Channels = 0,
@@ -9,12 +11,12 @@ public static class Conversion
 {
     public static IAudioSource Open(string path)
     {
-        if (!File.Exists(path)) throw new FileNotFoundException("找不到源文件。");
+        if (!File.Exists(path)) throw new FileNotFoundException(T("找不到源文件。", "The source file was not found."));
         return Path.GetExtension(path).ToLowerInvariant() switch
         {
             ".wav" => new WaveReader(path),
             ".mp3" or ".m4a" or ".aac" or ".mp4" or ".flac" or ".ogg" or ".opus" => Media.Open(path),
-            _ => throw new NotSupportedException("不支持此文件类型。")
+            _ => throw new NotSupportedException(T("不支持此文件类型。", "This file type is unsupported."))
         };
     }
 
@@ -22,10 +24,10 @@ public static class Conversion
         CancellationToken cancel = default, Action<double>? progress = null)
     {
         cancel.ThrowIfCancellationRequested();
-        if (paths.Count == 0) throw new ArgumentException("请先添加文件。");
+        if (paths.Count == 0) throw new ArgumentException(T("请先添加文件。", "Add files first."));
         string ext = options.Extension.ToLowerInvariant();
         if (ext is not (".wav" or ".mp3" or ".m4a" or ".aac" or ".flac" or ".ogg"))
-            throw new NotSupportedException("无可用的封装器。");
+            throw new NotSupportedException(T("无可用的封装器。", "No muxer is available for this format."));
         using var first = Open(paths[0]);
         var wave = first as WaveReader;
         int rate = options.Rate == 0 ? first.Rate : options.Rate;
@@ -36,7 +38,7 @@ public static class Conversion
 
         Directory.CreateDirectory(directory);
         string target = Path.Combine(directory, Path.GetFileNameWithoutExtension(paths[0]) +
-            (paths.Count > 1 ? " - 拼接" : "") + ext);
+            (paths.Count > 1 ? T(" - 拼接", " - Joined") : "") + ext);
         string temp = Path.Combine(directory, $".lilier-{Guid.NewGuid():N}.tmp{ext}");
         try
         {
@@ -50,7 +52,7 @@ public static class Conversion
                 cancel.ThrowIfCancellationRequested();
                 return new(Files.Commit(temp, target), first.Frames, rate, channels, true, 0, wave?.Bits ?? 0);
             }
-            if (channels is not (1 or 2)) throw new NotSupportedException("多声道源请明确选择单声道或立体声。");
+            if (channels is not (1 or 2)) throw new NotSupportedException(T("多声道源请明确选择单声道或立体声。", "For multichannel input, select mono or stereo."));
             int kbps = options.Kbps;
             if (ext != ".wav")
             {
@@ -61,7 +63,8 @@ public static class Conversion
                     int preferred = ext == ".ogg" && channels == 1 ? 96 : 192;
                     kbps = supported.Contains(preferred) ? preferred : supported[^1];
                 }
-                if (!supported.Contains(kbps)) throw new NotSupportedException("此文件不支持所选码率。请选择自动码率。");
+                if (!supported.Contains(kbps)) throw new NotSupportedException(T("此文件不支持所选码率。请选择自动码率。",
+                    "This file does not support the selected bitrate. Choose Auto."));
             }
 
             long total = 0, overloaded = 0;
@@ -74,9 +77,10 @@ public static class Conversion
                     using var next = i == 0 ? null : Open(paths[i]);
                     var input = next ?? first;
                     if ((options.Rate == 0 && input.Rate != rate) || (options.Channels == 0 && input.Channels != channels))
-                        throw new InvalidDataException("拼接的采样率或声道不同，请指定统一输出参数。");
+                        throw new InvalidDataException(T("拼接的采样率或声道不同，请指定统一输出参数。",
+                            "The files have different sample rates or channel counts. Choose common output settings to join them."));
                     var result = Pump(input, output, rate, channels, cancel, part => progress?.Invoke((i + part) / paths.Count));
-                    if (result.Written == 0) throw new InvalidDataException("未能解码出有效音频。");
+                    if (result.Written == 0) throw new InvalidDataException(T("未能解码出有效音频。", "No valid audio could be decoded."));
                     total += result.Written;
                     overloaded += result.Overload;
                 }
@@ -87,7 +91,7 @@ public static class Conversion
                 if (verify.Rate != rate || verify.Channels != channels ||
                     (verify is WaveReader w && (w.Frames != total || w.Bits != bits)) ||
                     (ext == ".ogg" ? verify is not OggReader : verify.Read(new float[512]) == 0))
-                    throw new InvalidDataException("输出回读验证失败，已保留原件。");
+                    throw new InvalidDataException(T("输出回读验证失败，已保留原件。", "Output verification failed. The original file was kept."));
                 if (verify is OggReader vorbis) VerifyOgg(vorbis, total, cancel);
             }
             cancel.ThrowIfCancellationRequested();
@@ -109,7 +113,7 @@ public static class Conversion
             frames += count / input.Channels;
         }
         if (frames == 0 || frames != expected || frames != input.Frames)
-            throw new InvalidDataException("OGG 回读帧数不匹配，已保留原件。");
+            throw new InvalidDataException(T("OGG 回读帧数不匹配，已保留原件。", "The OGG frame count failed verification. The original file was kept."));
     }
 
     internal static void Copy(string path, string temp, CancellationToken token, Action<double>? progress)
@@ -147,7 +151,7 @@ public static class Conversion
             token.ThrowIfCancellationRequested();
             int n = source.Read(raw);
             if (n == 0) break;
-            if (n % sc != 0) throw new InvalidDataException("无效的声道边界。");
+            if (n % sc != 0) throw new InvalidDataException(T("无效的声道边界。", "The sample count does not match the channel layout."));
             int frames = n / sc;
             if (sc == channels) raw.AsSpan(0,n).CopyTo(mapped);
             else
@@ -191,7 +195,9 @@ internal sealed class Resampler
 
     internal Resampler(int inputRate, int outputRate, int channels)
     {
-        if (outputRate is < 8000 or > 192000) throw new ArgumentOutOfRangeException(nameof(outputRate));
+        if (outputRate is < 8000 or > 192000)
+            throw new ArgumentOutOfRangeException(nameof(outputRate),
+                T("输出采样率应在 8000 至 192000 Hz 之间。", "The output sample rate must be between 8,000 and 192,000 Hz."));
         (this.inputRate, this.outputRate, this.channels) = (inputRate, outputRate, channels);
         double cutoff = .95 * Math.Min(1, (double)outputRate / inputRate);
         radius = Math.Min(512, (int)Math.Ceiling(24 / cutoff));

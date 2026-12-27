@@ -2,4 +2,137 @@
  <s:String x:Key="RecordPage">录音</s:String>
  <s:String x:Key="ConvertPage">格式转换</s:String>
  <s:String x:Key="EditPage">音频处理</s:String>
+ <s:String x:Key="Main.RecordTip" xml:space="preserve">录音  Ctrl+1</s:String>
+ <s:String x:Key="Main.ConvertTip" xml:space="preserve">格式转换  Ctrl+2</s:String>
+ <s:String x:Key="Main.EditTip" xml:space="preserve">音频处理  Ctrl+3</s:String>
+ <s:String x:Key="Main.SettingsTip" xml:space="preserve">设置与关于  Ctrl+,</s:String>
+ <s:String x:Key="Main.Settings">设置</s:String>
+ <s:String x:Key="Main.Minimize">最小化</s:String>
+ <s:String x:Key="Main.Maximize">最大化或还原</s:String>
+ <s:String x:Key="Main.Close">关闭</s:String>
+
+ <s:String x:Key="Main.RefreshDevices">刷新设备</s:String>
+ <s:String x:Key="Main.Source">录音来源</s:String>
+ <s:String x:Key="Main.SystemAudio">系统声音</s:String>
+ <s:String x:Key="Main.Loopback">WASAPI 内录</s:String>
+ <s:String x:Key="Main.Microphone">麦克风</s:String>
+ <s:String x:Key="Main.InputOnly">单独录制输入</s:String>
+ <s:String x:Key="Main.PlaybackDevice">播放设备</s:String>
+ <s:String x:Key="Main.Device">音频设备</s:String>
+ <s:String x:Key="Main.Change">更改</s:String>
+ <s:String x:Key="Main.SaveLocation">保存位置</s:String>
+ <s:String x:Key="Main.LiveWaveform">实时波形</s:String>
+ <s:String x:Key="Main.Ready">准备就绪</s:String>
+ <s:String x:Key="Main.PeakEmpty" xml:space="preserve">峰值  −∞ dBFS</s:String>
+ <s:String x:Key="Main.StartTip" xml:space="preserve">开始录音  Ctrl+R</s:String>
+ <s:String x:Key="Main.Start">开始录音</s:String>
+ <s:String x:Key="Main.PauseTip" xml:space="preserve">暂停或继续  Ctrl+P</s:String>
+ <s:String x:Key="Main.Pause">暂停</s:String>
+ <s:String x:Key="Main.StopTip" xml:space="preserve">保存并停止  Ctrl+S</s:String>
+ <s:String x:Key="Main.Stop">停止</s:String>
+ <s:String x:Key="Main.Cancel">取消</s:String>
+ <s:String x:Key="Main.RecordingOptions">录音参数</s:String>
+ <s:String x:Key="Main.DeviceFormat">设备原始格式</s:String>
+ <s:String x:Key="Main.Reading">读取中…</s:String>
+ <s:String x:Key="Main.OutputDepth">输出位深</s:String>
+ <s:String x:Key="Main.RecordingDepth">录音位深</s:String>
+ <s:String x:Key="Main.Delay">开始时间</s:String>
+ <s:String x:Key="Main.Now">立即</s:String>
+ <s:String x:Key="Main.Delay10s">10 秒后</s:String>
+ <s:String x:Key="Main.Delay1m">1 分后</s:String>
+ <s:String x:Key="Main.Delay5m">5 分后</s:String>
+ <s:String x:Key="Main.Delay15m">15 分后</s:String>
+ <s:String x:Key="Main.Delay30m">30 分后</s:String>
+ <s:String x:Key="Main.Delay60m">60 分后</s:String>
+ <s:String x:Key="Main.Duration">录制时长</s:String>
+ <s:String x:Key="Main.TimedStop">定时停止</s:String>
+ <s:String x:Key="Main.NoLimit">不限</s:String>
+ <s:String x:Key="Main.Duration1m">1 分钟</s:String>
+ <s:String x:Key="Main.Duration5m">5 分钟</s:String>
+ <s:String x:Key="Main.Duration15m">15 分钟</s:String>
+ <s:String x:Key="Main.Duration30m">30 分钟</s:String>
+ <s:String x:Key="Main.Duration60m">60 分钟</s:String>
+ <s:String x:Key="Main.Duration120m">120 分钟</s:String>
+ <s:String x:Key="Main.ReplayBuffer">回溯录音</s:String>
+ <s:String x:Key="Main.ReplayOff">关闭</s:String>
+ <s:String x:Key="Main.Replay15s">最近 15 秒</s:String>
+ <s:String x:Key="Main.Replay30s">最近 30 秒</s:String>
+ <s:String x:Key="Main.Replay60s">最近 60 秒</s:String>
+ <s:String x:Key="Main.Replay300s">最近 300 秒</s:String>
+ <s:String x:Key="Main.RegularRecording">常规录音将实时保存到磁盘。</s:String>
+ <s:String x:Key="Main.ClearRecent">清空记录</s:String>
+ <s:String x:Key="Main.Recover">恢复录音</s:String>
+ <s:String x:Key="Main.RecentFiles">最近文件</s:String>
+ <s:String x:Key="Main.EditRecent">试听与处理</s:String>
+ <s:String x:Key="Main.ConvertRecent">加入转换</s:String>
+ <s:String x:Key="Main.OpenFolder">打开目录</s:String>
+ <s:String x:Key="Main.RecentEmpty">录音及导出完成后，可在这里试听、处理或转换。</s:String>
+
+ <s:String x:Key="Main.Remove">移除</s:String>
+ <s:String x:Key="Main.Clear">清空</s:String>
+ <s:String x:Key="Main.AddTip" xml:space="preserve">添加文件  Ctrl+O</s:String>
+ <s:String x:Key="Main.AddFiles">添加文件</s:String>
+ <s:String x:Key="Main.FileQueue">文件队列</s:String>
+ <s:String x:Key="Main.FileName">文件名</s:String>
+ <s:String x:Key="Main.SourceFormat">源格式</s:String>
+ <s:String x:Key="Main.Target">目标</s:String>
+ <s:String x:Key="Main.Progress">进度</s:String>
+ <s:String x:Key="Main.ConversionQueue">转换队列</s:String>
+ <s:String x:Key="Main.DropHint">拖放音频到这里</s:String>
+ <s:String x:Key="Main.ChooseFiles">选择文件</s:String>
+ <s:String x:Key="Main.QueuePlaceholder">选择文件可查看详情，所有输出均会自动避让同名文件。</s:String>
+ <s:String x:Key="Main.OpenOutput">打开输出目录</s:String>
+ <s:String x:Key="Main.QueueEmpty">等待添加音频</s:String>
+ <s:String x:Key="Main.OutputOptions">输出设置</s:String>
+ <s:String x:Key="Main.TargetFormat">目标格式</s:String>
+ <s:String x:Key="Main.SampleRate">采样率</s:String>
+ <s:String x:Key="Main.Channels">声道</s:String>
+ <s:String x:Key="Main.KeepOriginal">保持原始</s:String>
+ <s:String x:Key="Main.Mono">单声道</s:String>
+ <s:String x:Key="Main.Stereo">立体声</s:String>
+ <s:String x:Key="Main.WaveDepth">WAV 位深</s:String>
+ <s:String x:Key="Main.Quality">位深或码率</s:String>
+ <s:String x:Key="Main.OutputFolder">输出目录</s:String>
+ <s:String x:Key="Main.Browse">浏览</s:String>
+ <s:String x:Key="Main.CopyUnchanged">参数不变时直接复制</s:String>
+ <s:String x:Key="Main.Join">按队列顺序拼接为一个文件</s:String>
+ <s:String x:Key="Main.CollisionHint">不覆盖原件，重名自动编号。</s:String>
+ <s:String x:Key="Main.ConvertStart">开始转换</s:String>
+
+ <s:String x:Key="Main.OpenAudio">打开音频</s:String>
+ <s:String x:Key="Main.Waveform">波形预览</s:String>
+ <s:String x:Key="Main.ZoomOut">缩小</s:String>
+ <s:String x:Key="Main.ZoomFit">显示完整波形</s:String>
+ <s:String x:Key="Main.ZoomIn">放大</s:String>
+ <s:String x:Key="Main.EditHint">拖入文件或打开本地音频</s:String>
+ <s:String x:Key="Main.EditEmpty">选择要处理的音频</s:String>
+ <s:String x:Key="Main.SelectAll">全选</s:String>
+ <s:String x:Key="Main.RangeHint">拖动选择范围，滚轮缩放</s:String>
+ <s:String x:Key="Main.From" xml:space="preserve">起点  ·  分:秒.毫秒</s:String>
+ <s:String x:Key="Main.SelectionStart">选区起点</s:String>
+ <s:String x:Key="Main.Until" xml:space="preserve">终点  ·  分:秒.毫秒</s:String>
+ <s:String x:Key="Main.SelectionEnd">选区终点</s:String>
+ <s:String x:Key="Main.SelectionLength">选区长度</s:String>
+ <s:String x:Key="Main.Split">从起点分割</s:String>
+ <s:String x:Key="Main.SplitTip">以选区起点为分界，另存前后两段未处理的 WAV</s:String>
+ <s:String x:Key="Main.Play">试听选区</s:String>
+ <s:String x:Key="Main.Seam">循环接缝</s:String>
+ <s:String x:Key="Main.Reset">重置</s:String>
+ <s:String x:Key="Main.TrimSilence">首尾静音</s:String>
+ <s:String x:Key="Main.Threshold" xml:space="preserve">阈值  /  dBFS</s:String>
+ <s:String x:Key="Main.SilenceThreshold">静音阈值</s:String>
+ <s:String x:Key="Main.Padding" xml:space="preserve">保留边缘  /  ms</s:String>
+ <s:String x:Key="Main.PaddingName">保留边缘</s:String>
+ <s:String x:Key="Main.Detect">检测并预览选区</s:String>
+ <s:String x:Key="Main.Effects">音量与淡化</s:String>
+ <s:String x:Key="Main.Gain">增益</s:String>
+ <s:String x:Key="Main.GainLabel" xml:space="preserve">音量增益  /  dB</s:String>
+ <s:String x:Key="Main.Normalize">峰值标准化至 −1 dBFS</s:String>
+ <s:String x:Key="Main.FadeIn" xml:space="preserve">淡入  /  ms</s:String>
+ <s:String x:Key="Main.FadeInName">淡入时间</s:String>
+ <s:String x:Key="Main.FadeOut" xml:space="preserve">淡出  /  ms</s:String>
+ <s:String x:Key="Main.FadeOutName">淡出时间</s:String>
+ <s:String x:Key="Main.GainHint">导出选区为新 WAV，保留原文件。</s:String>
+ <s:String x:Key="Main.Export">导出选区为 WAV</s:String>
+ <s:String x:Key="Main.LoadingDevices">正在读取音频设备…</s:String>
 </ResourceDictionary>

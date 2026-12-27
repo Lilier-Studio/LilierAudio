@@ -16,7 +16,7 @@
 
 | 产物 | 用途 |
 | --- | --- |
-| LilierAudio-v0.1.0-win-x64-portable.zip | 应用、自包含框架、中文说明、品牌范围、第三方声明及上游许可 |
+| LilierAudio-v0.1.0-win-x64-portable.zip | 应用、自包含框架、中英文说明、品牌范围、第三方声明及上游许可 |
 | FILES.csv | ZIP 内各文件的相对路径、字节数、SHA256 及来源 |
 | SBOM.cdx.json | [CycloneDX 1.6 JSON](https://cyclonedx.org/docs/1.6/json/) 的运行时组件和依赖图，根组件散列为 ZIP 的 SHA256 |
 | AUDIT.txt | UTC 时间、版本、数量、实际体积、内嵌品牌图片 SHA256、Git 历史与已知漏洞检查范围 |
