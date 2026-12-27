@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>LilierAudio</AssemblyName>
+    <RootNamespace>LilierAudio.App</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishSingleFile>false</PublishSingleFile>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>../../assets/brand/lilier.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LilierAudio.Core/LilierAudio.Core.csproj" />
+    <Using Include="System.IO" />
+    <Page Include="../../assets/brand/mark.xaml" Link="Brand/mark.xaml" />
+  </ItemGroup>
+</Project>

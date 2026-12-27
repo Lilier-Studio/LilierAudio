@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/LilierAudio.Core/LilierAudio.Core.csproj" />
+  <Project Path="src/LilierAudio.App/LilierAudio.App.csproj" />
+  <Project Path="tests/LilierAudio.Tests/LilierAudio.Tests.csproj" />
+  <Project Path="tests/CaptureProbe/CaptureProbe.csproj" />
+  <Project Path="tests/MediaProbe/MediaProbe.csproj" />
+  <Project Path="tests/WindowProbe/WindowProbe.csproj" />
+</Solution>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/LilierAudio.Core/LilierAudio.Core.csproj" />
+    <Compile Include="../../src/LilierAudio.Core/MediaNative.cs" Link="MediaNative.cs" />
+  </ItemGroup>
+</Project>

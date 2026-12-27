@@ -1,0 +1,63 @@
+# Windows x64 便携包构建与审计
+
+仅生成本地候选文件。脚本无上传、建库、推送、签名、安装或发布操作。用户直接解压运行，无需安装下面的开发工具。
+
+## 开发机操作
+
+1. 使用 Windows x64、PowerShell 7.4 以上、Git 和 [微软 .NET SDK 10.0.405 x64 ZIP](https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/sdk-10.0.405-windows-x64-binaries-zip)。用 `Get-FileHash -Algorithm SHA512` 核对 [开工审查](../DEPENDENCY_AUDIT.md) 中的散列，解压到项目下的 `.work/dotnet/`，也可使用 PATH 中的同版本 SDK。不要把 SDK 一起分发。
+2. 关闭正在使用本工程 Release 编译输出的应用和测试进程，在项目根目录运行下列命令。默认联网从 NuGet.org 锁定恢复、验证证书并检查已知漏洞，网络或验证失败返回非零退出码。脚本将临时打包目录和 NuGet 缓存隔离在 `.work/`。
+
+   ```powershell
+   pwsh -NoProfile -File scripts/package.ps1
+   ```
+
+3. 如已从 [NuGet 官方源](https://api.nuget.org/v3/index.json) 预取下表三个同版本的原始签名 nupkg，直接放在 `.work/feed/`，可加 `-UseLocalFeed`。此选项仅更换恢复源，仍联网验签及查询漏洞公告。无网络的内部复现可显式加 `-Offline`，同样使用该目录。此时仅核验已登记 SHA512、不重查签名证书和公告，AUDIT.txt 标记跳过，禁止作为正式发行依据。CI 不接受这两个选项。
+4. 成功后检查 `dist/AUDIT.txt` 和测试标准输出。若命令失败，请勿使用先前遗留在 dist 的旧文件作为本次结果。每次成功仅更新本次管理的五个交付文件，不会批量收集 dist 中的其他内容。
+
+| 产物 | 用途 |
+| --- | --- |
+| LilierAudio-v0.1.0-win-x64-portable.zip | 应用、自包含框架、中文说明、品牌范围、第三方声明及上游许可 |
+| FILES.csv | ZIP 内各文件的相对路径、字节数、SHA256 及来源 |
+| SBOM.cdx.json | [CycloneDX 1.6 JSON](https://cyclonedx.org/docs/1.6/json/) 的运行时组件和依赖图，根组件散列为 ZIP 的 SHA256 |
+| AUDIT.txt | UTC 时间、版本、数量、实际体积、Git 历史与已知漏洞检查范围 |
+| SHA256SUMS.txt | 上述四项的 SHA256，与 ZIP 分离以避免自引用 |
+
+完成打包后可在同一根目录独立核对散列。应从可信渠道获取校验值，散列校验不能替代发行者的数字签名。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$lines = @(Get-Content -LiteralPath dist/SHA256SUMS.txt)
+if ($lines.Count -ne 4) { throw '清单条数异常' }
+foreach ($line in $lines) {
+    if ($line -notmatch '^([A-Fa-f0-9]{64})  ([A-Za-z0-9.-]+)$') { throw '散列格式错误' }
+    $expected = $Matches[1]
+    $file = Join-Path dist $Matches[2]
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) { throw "文件校验失败 $file" }
+}
+```
+
+## 固定依赖与证据
+
+解决方案中的两个产品工程和四个测试工程均无需额外第三方包。SDK、NuGet、PowerShell 和 Git 均仅在开发端使用。SDK 由 global.json 禁用版本滚动，NuGet 采用 SDK 所带的 7.9.1-rc.57119，脚本核对包括提交标记的完整版本。全部工程使用 packages.lock.json 和 `--locked-mode`，恢复前检查锁文件，恢复后按 project.assets.json 校验只引用已审查的项目。
+
+框架隐式下载项在 project.assets.json 的 downloadDependencies 中列出，不能只看 packages.lock.json。下列微软包固定 10.0.16。三份下载包在 scripts/package.ps1 中各自锁定整个 nupkg 的 SHA512，并由 `dotnet nuget verify --all` 核验签名。SDK 内宿主模板另锁 SHA256。
+
+| 组件 | 进入 ZIP 的范围 |
+| --- | --- |
+| [Microsoft.NETCore.App.Runtime.win-x64](https://www.nuget.org/packages/Microsoft.NETCore.App.Runtime.win-x64/10.0.16) | 基础运行时和原生组件，WindowsBase 由 WPF 实现替换 |
+| [Microsoft.WindowsDesktop.App.Runtime.win-x64](https://www.nuget.org/packages/Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16) | RuntimeList.xml 中 WPF 及共享项，包含本地化资源 |
+| [Microsoft.AspNetCore.App.Runtime.win-x64](https://www.nuget.org/packages/Microsoft.AspNetCore.App.Runtime.win-x64/10.0.16) | SDK 恢复图隐式项，未引用 ASP.NET 应用框架，不随包分发。[源码](https://github.com/dotnet/aspnetcore/tree/v10.0.16) 与 [MIT 许可](https://github.com/dotnet/aspnetcore/blob/v10.0.16/LICENSE.txt) 归 .NET Foundation 等权利人 |
+| [Microsoft.NETCore.App.Host.win-x64](https://www.nuget.org/packages/Microsoft.NETCore.App.Host.win-x64/10.0.16) | 来自已核验 SDK 中的 apphost.exe 模板，其资源由 SDK 按本应用程序集生成。无单独下载的宿主包 |
+
+上游微软 Windows 二进制的例外条款、版权、源提交和原文见 [第三方声明](../THIRD_PARTY_NOTICES.md)。runtime 与 windowsdesktop 的许可直接提取自签名包，综合声明及条款取自 SDK ZIP，WPF 与 Windows Forms 许可和声明来自各自 v10.0.16 标签。Microsoft-NET-Library.html 保持原始编码。Microsoft-Windows-SDK.html 保留微软官网英文及法文条款正文，去除导航和脚本，把相对链接解析为官方绝对地址。Git 对 licenses 目录禁用换行转换。更新时必须重审权利义务、版本、签名、清单和散列。
+
+## 构建与阻断条件
+
+- [Windows 工作流](../.github/workflows/windows.yml) 仅授权读取内容。唯一引用的 Action 为 GitHub 官方 [actions/checkout v7.0.1](https://github.com/actions/checkout/commit/3d3c42e5aac5ba805825da76410c181273ba90b1)，固定已核对的完整提交，© GitHub, Inc. and contributors，[MIT](https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/LICENSE)。它使用托管运行器提供的 Node 24 取源码，不保留凭证。[自身依赖](https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/package-lock.json) 仅供该 Action 使用。项目开发和程序运行均不需要安装 Node。工作流从微软下载固定 SDK，先校验再解压，最后调用同一打包脚本，无自动上传步骤。
+- Git 检查覆盖可见分支和标签的完整历史与暂存区，扫描录音、私钥、用户配置、构建产物等文件名，以及文本中的常见密钥模式和用户路径。浅克隆拒绝打包。没有 .git 的本地源码副本允许内部复现并标注未检查历史，CI 要求具有历史。自动检查有漏报可能，外发前须人工复核提交者信息、图像、敏感资料及授权。出现疑点时报告负责人，禁止擅自重写历史。
+- 在线模式启用 [NuGetAudit](https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages) 的全部传递项，并将恢复警告按错误处理。对四个隐式框架及宿主 ID 另外读取 NuGet 的 [VulnerabilityInfo 索引及全部数据页](https://learn.microsoft.com/en-us/nuget/api/vulnerability-info)，使用同一 SDK 中 NuGet.Versioning 的版本区间规则判断。不可访问或命中任何已知区间即停止。该结果不涵盖操作系统、系统编解码器和整个工具链的所有安全问题。
+- Release 从头编译，不附调试符号。运行 LilierAudio.Tests、CaptureProbe 的 `--synthetic` 模式及 MediaProbe，跳过的编解码参数单独列出。WindowProbe 仅编译。实机录音和界面截图单独记录。所有测试、脚本与生成的音频都不进入 ZIP。
+- 按签名包内部 RuntimeList.xml 枚举部署目标，并直接从 nupkg 计算每项 SHA256。395 个运行时文件合计 146,202,160 字节，不含经 SDK 写入资源的应用宿主。逐一对比编译输出，使用同一 SDK 和固定模板独立再生成宿主并逐字节核对散列。校验应用 deps.json、runtimeconfig.json、11 份许可和声明。只添加明确指定的三份项目文档，核对所有其余文件，拒绝未知项、缺件、重解析点和可疑私密内容。
+- 压缩后重新打开 ZIP，核对路径、重复项、大小和 SHA256。写入 dist 后再次校验 ZIP。清单与 SBOM 在压缩包旁单独交付。文件时间、审计时间与 SBOM 序号会变化，复核不同构建时应以逐文件清单及源码提交为准。
+
+本地检查无法替代 GitHub 托管环境、干净 Windows 和真实设备验收。正式发布还需负责人确认开源及品牌范围、微软分发条款、专利风险和公开操作。

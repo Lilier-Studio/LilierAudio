@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/LilierAudio.App/LilierAudio.App.csproj"/>
+    <ProjectReference Include="../../src/LilierAudio.Core/LilierAudio.Core.csproj"/>
+    <Using Include="System.IO"/>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,4 @@
+* text=auto eol=lf
+/licenses/** -text -diff
+*.png binary
+*.ico binary

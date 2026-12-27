@@ -17,3 +17,11 @@
 2. coreclr.dll、Microsoft.DiaSymReader.Native.*、PresentationNative_cor3.dll、vcruntime140_cor3.dll、wpfgfx_cor3.dll 如随包，适用 [Microsoft .NET Library](https://dotnet.microsoft.com/en-us/dotnet_library_license.htm)。D3DCompiler_47_cor3.dll 适用 [Windows SDK](https://learn.microsoft.com/legal/windows-sdk/license) 可分发代码条款。版权归 Microsoft 及相应供应商。只随提供实质功能的 Windows 应用使用原始目标码，保留全部声明和应用版权，不单独转售组件，不暗示背书，不使其受排斥许可约束。保留原文，外发前由负责人确认分发商与外部终端用户接受至少同等保护条款、赔偿责任、出口及数据告知等要求。应用不接入遥测，系统崩溃报告由系统策略控制。
 3. 编解码器可调用性、内容权利、软件再分发与地区性专利是独立问题。未取得独立 AAC 等专利授权，不宣传免专利或绕过保护。商业或跨地区分发前复核用途与权利。
 4. 实现后逐文件比对来源及 SHA256，未知文件、缺失声明、漏洞审计失败阻断正式分发。CI 工具只在构建环境运行，需固定提交并补登记。任何公开仓库、推送或正式 Release 另需明确授权。
+
+## 构建后核查补记
+
+- 下载核对通过。官方 SDK ZIP 与开工 SHA512 一致，dotnet.exe 的 Authenticode 为 Microsoft Corporation，状态 Valid。内置 NuGet 为 7.9.1-rc.57119，完整版本及提交后缀由 scripts/package.ps1 检查。三个 nupkg 的作者及 NuGet 仓库签名均已验证，脚本另锁定原始 SHA512。实际版本源与分发原文见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+- SDK 恢复图还请求 [Microsoft.AspNetCore.App.Runtime.win-x64 10.0.16](https://www.nuget.org/packages/Microsoft.AspNetCore.App.Runtime.win-x64/10.0.16)，[源码与 MIT](https://github.com/dotnet/aspnetcore/blob/v10.0.16/LICENSE.txt) 归 .NET Foundation and Contributors 等权利人。仅 SDK 恢复使用，未引用 Web 框架，未进入最终 ZIP 或应用依赖图。两个实际发布运行时包和宿主版本未变。无独立 NuGet 包。
+- 听音调用系统 [WinMM waveOut](https://learn.microsoft.com/windows/win32/api/mmeapi/nf-mmeapi-waveoutopen)，不复制 WinMM。应用使用 user32 注册快捷键。进程内录的 [Build 前提](https://learn.microsoft.com/samples/microsoft/windows-classic-samples/applicationloopbackaudio-sample/) 未满足；较新系统只查接口导出，不据此宣称通过隔离测试。
+- CI 使用 GitHub 官方 [actions/checkout](https://github.com/actions/checkout/tree/3d3c42e5aac5ba805825da76410c181273ba90b1) 固定提交 3d3c42e5aac5ba805825da76410c181273ba90b1，GitHub 及贡献者，[MIT](https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/LICENSE)。由 GitHub 托管 runner 执行，仅检出源码和完整历史，未复制或分发 Action 代码、其运行环境或工具依赖。详细边界见 [打包与审计](docs/packaging.md)。
+- Windows 标记为项目自绘，构建时校验矢量字典和图标哈希，未引用任何外部素材。[素材说明](ASSET_LICENSE.md) 明确列出范围。原始开发任务书仅留在工作目录，不纳入源码或分发。
