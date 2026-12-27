@@ -2,14 +2,14 @@
 
 2026-12-27 · Windows x64 本地验收 · 利莉尔文化传媒
 
-**结论为可供内部试用，尚未完成跨系统和全部设备验收。** 本地 Git 的开工审查提交为 `4f15adf`，构建源码为 `9729545d291cb52ecedc0f55fe5847e90fd9ccc1`。负责人已批准 OGG 转换的两项依赖，见 [OGG 授权与实现记录](OGG_REVIEW.md)。之后只补充验收文档和证据。没有创建远端、推送、公开仓库、选择项目 LICENSE 或发布 Release。
+**结论为可供内部试用，尚未完成跨系统和全部设备验收。** 本地 Git 的开工审查提交为 `4f15adf`，构建源码为 `269c9407cb9f76525f23c9bd1af5cb4af8606c0e`。负责人已批准 OGG 转换的两项依赖，见 [OGG 授权与实现记录](OGG_REVIEW.md)。之后只补充验收文档和证据。没有创建远端、推送、公开仓库、选择项目 LICENSE 或发布 Release。
 
 ## 交付及授权范围
 
 | 项目 | 核验结果 |
 | --- | --- |
-| 交付 | LilierAudio-v0.1.0-win-x64-portable.zip，65,656,284 字节。解压后 417 个文件，147,810,084 字节 |
-| SHA256 | `F64696F8281F5F08CFC30F8184822FC8F245D7D39196B9EE338E748BB6065229` |
+| 交付 | LilierAudio-v0.1.0-win-x64-portable.zip，68,331,270 字节。解压后 417 个文件，150,525,903 字节 |
+| SHA256 | `EC506B33E55784FC1B0B9FDC80784825D6F577E6B725FCA17C0B5501428FDB58` |
 | 运行时 | 395 个框架文件合计 146,202,160 字节，不含编译后的应用宿主。自包含 .NET 10.0.16 / WPF，普通权限，无安装程序 |
 | 外部应用包 | NuGet 直接 0，传递 0。测试工具包 0。未引入 NAudio、FFmpeg、额外驱动、在线 SDK 或第三方 UI 框架 |
 | OGG 原生组件 | 两项经批准的上游依赖。libogg 1.3.6 负责封装和校验，libvorbis 1.3.7 负责 Vorbis 编解码并依赖 libogg。以一个 LilierAudio.Ogg.dll 提供，885,248 字节。两份 BSD-3-Clause 原文随包附带 |
@@ -20,14 +20,25 @@
 | 核验 | 框架包 SHA512、微软和 NuGet 仓库签名、模板重建、13 份原文及声明、逐文件回读、SBOM 的 CycloneDX 1.6 官方 JSON Schema 验证通过 |
 | 漏洞检查 | NuGet 官方 VulnerabilityInfo 两页共 358 个版本区间，四个框架和宿主包 ID 的 10.0.16 无已知匹配。公告时间截至 2026-12-27 09:31:58 UTC。不覆盖操作系统、全部编解码器和所有供应链风险 |
 
-自研代码建议 MIT，需负责人确认。品牌和占位图形独立保留。微软 Windows 运行时含 .NET Library 与 Windows SDK 例外，对外分发前需复核用户及分发商条款、责任和地区性编解码专利。EXE 未签名，SmartScreen 可能提示。详情见 [开工审查](../DEPENDENCY_AUDIT.md)、[第三方声明](../THIRD_PARTY_NOTICES.md)、[素材范围](../ASSET_LICENSE.md) 与 [发布草稿](RELEASE_DRAFT.md)。
+按负责人要求，允许修改自研源码，启动页须原样保留。「关于」中利莉尔文化传媒原有的署名、标识及权益声明须完整保留。见 [自研源码修改条件与品牌权益声明](../ASSET_LICENSE.md)。第三方许可独立适用，未为项目采用 MIT 或 GPL。微软 Windows 运行时含 .NET Library 与 Windows SDK 例外，对外分发前需复核用户及分发商条款、责任和地区性编解码专利。EXE 未签名，SmartScreen 可能提示。详情见 [开工审查](../DEPENDENCY_AUDIT.md)、[第三方声明](../THIRD_PARTY_NOTICES.md)、[素材范围](../ASSET_LICENSE.md) 与 [发布草稿](RELEASE_DRAFT.md)。
 
 ## 构建与便携验证
 
 - 开发主机 Windows 10 22H2 x64 Build 19045，系统原有 .NET 6 / 8 运行时，无已安装的 .NET SDK。使用项目内经 SHA512 核对和 Authenticode 验证的微软 SDK ZIP，未做系统安装。该 Win10 版本已不在 [.NET 10 当前通用支持表](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md#windows)。
-- 通过 `./scripts/package.ps1 -UseLocalFeed` 在本地生成，使用预取且锁定的微软包，同时联网查询公告和验签。未执行上传。AUDIT.txt 保留打包时的四次提交检查结果。源码归档另外包含最终验收记录。检查本地历史及暂存区常见密钥、个人目录和禁入文件模式，人工核对截图。ZIP 不含测试程序集、测试音频、调试符号、用户配置、密码、令牌或个人路径。输出旁附 AUDIT.txt、FILES.csv、SBOM.cdx.json、SHA256SUMS.txt。
+- 通过 `./scripts/package.ps1 -UseLocalFeed` 在本地生成，使用预取且锁定的微软包，同时联网查询公告和验签。未执行上传。AUDIT.txt 保留打包时的六次提交检查结果。源码归档另外包含最终验收记录。检查本地历史及暂存区常见密钥、个人目录和禁入文件模式，人工核对截图。ZIP 不含测试程序集、测试音频、调试符号、用户配置、密码、令牌或个人路径。输出旁附 AUDIT.txt、FILES.csv、SBOM.cdx.json、SHA256SUMS.txt。
 - 另将 Git 归档解压至独立目录，用空 NuGet 缓存和相同框架源锁定恢复，指定相同 SourceRevisionId，编译六个工程并重跑 31 组核心测试。排除了原工作区与归档的清单换行差异。独立构建与实际交付 ZIP 的 417 个文件逐一比对，SHA256 全部一致。该项核验解压内容，未要求 ZIP 时间戳或 SBOM 序号相同。
 - 用 `./scripts/smoke.ps1` 将 ZIP 解压到中文和空格目录，逐项比对 417 个文件的 SHA256。子进程 PATH 仅保留 Windows 和 System32，DOTNET_ROOT 及 DOTNET_ROOT_X64 指向不存在的目录。直接启动 EXE，实测 coreclr、hostfxr、hostpolicy、PresentationNative_cor3、wpfgfx_cor3 和 LilierAudio.Ogg 均从解压目录加载。窗口响应并正常退出。没有安装额外运行环境。本机仍有系统组件和旧版共享运行时，**干净 Windows 镜像测试仍未执行**。
+
+## 启动页与品牌权益实测
+
+[启动页](screenshots/splash.png) · [启动页回看](screenshots/splash-preview.png) · [设置与关于](screenshots/settings-brand.png)
+
+启动页采用负责人提供的录音棚头图和透明白色品牌标识。原图及 WPF 内嵌资源逐一通过 SHA256 核验，摘要见 AUDIT.txt 及 [品牌资源清单](../assets/brand/README.md)。桌面参考截图未入包。由 WPF 在本机渲染，未新增依赖，也未增加网络请求。启动期间只枚举设备和探测格式，不启动录音。显示时间的设计目标为 1.35 至 2 秒，慢速探测可在工作区继续。
+
+- 在 Windows 10 x64 上运行 `dotnet tests/WindowProbe/bin/Release/net10.0-windows/win-x64/WindowProbe.dll --splash`。实测 800×464 启动页、加载文案切换、预览声明和 574×684 设置页。点击「启动页」能打开相同预览，关闭预览后返回设置。已复查标识、角色、文字及关闭按钮。
+- 初版在启动中关闭窗口时曾残留进程。调整 WPF 主窗口切换和退出顺序后，分别在启动页出现时、出现 550 毫秒后和进入主界面后关闭。三次均正常退出，退出码 0。
+- 最终 ZIP 在隔离目录中启动，于 1,025 毫秒时观测到启动页、2,572 毫秒时观测到录音主窗口，相隔 1,547 毫秒。时间来自本机窗口轮询，包含调度误差。窗口响应正常且干净退出。未在其他显示缩放环境上验证。
+- 修改条件通过文档和界面声明。打包校验两张内嵌图片及其他品牌资源，不提供防止第三方改写代码的技术保证。
 
 ## 自动测试与编解码
 
@@ -51,7 +62,7 @@ WAV 可读取 PCM8/16/24/32 和 float32，写 PCM16/24 或 float32。整段不�
 
 ## 录音实机结果
 
-下列硬件、长录和定时录音数据采自同版本增补 OGG 前的录音实现。此次未改录音引擎，未重复一小时压力测试。
+下列硬件、长录和定时录音数据采自同版本增补 OGG 和启动页前的录音实现。此次未改录音引擎，未重复一小时压力测试。
 
 - 枚举 12 个播放和 7 个输入端点。默认端点 44,100 Hz 双声道，录音保留设备时钟。24 bit 环回低电平测试音左 997 Hz、右 1499 Hz 均检出，扣除约 0.7 秒暂停后时间误差 −4.643 毫秒，缓冲拒收 0，驱动不连续 0，未触发削波。
 - 非默认空闲端点没有数据包时补静音 132,877 帧。回溯 15 秒保存 661,500 帧。64 KiB 测试上限触发 13 段。意外退出后从检查点 88,231 帧恢复到 104,615 帧。模拟消费停顿触发缓冲拒收 441 帧，自动停止并保住已接收的 113,369 帧。文件区域锁引发实际 I/O 错误后恢复 88,200 帧。故障注入不等于真实磁盘写满。
@@ -68,7 +79,7 @@ WAV 可读取 PCM8/16/24/32 和 float32，写 PCM16/24 或 float32。整段不�
 
 两轮分别为开发初版和优化后录音引擎。第二轮启动时的采集、设备、分段存储和 WAV 源码与构建版仅有设备源码末尾空行差异。两轮在独立进程内运行，时间部分重叠。默认 WASAPI 端点 44.1 kHz 双声道 float32。通过循环静音信号保持渲染流活跃，取包后不解引用真实音频指针，向同一有界队列交付全零样本，执行电平分析、WAV 写盘、周期刷头、停止校验和回读。CPU 为探针累计处理器秒数 / 实耗秒数，折合单核百分比。工作集包含探针与运行时，不含 WPF。设备时钟和墙钟略有偏差。长测评估采集时序及写盘稳定性，真实非静音信号质量使用上面的短时环回另验。
 
-### 截图与复测
+### 早期界面截图与复测
 
 [录音](screenshots/record.png) · [录制中](screenshots/recording-silence.png) · [格式转换](screenshots/convert.png) · [音频处理](screenshots/edit.png) · [设置](screenshots/settings.png) · [小窗口转换](screenshots/small-convert.png) · [小窗口处理](screenshots/small-edit.png)
 

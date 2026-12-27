@@ -42,5 +42,5 @@ SKIP .flac / 22050 Hz / 1 ch 系统编码器不支持 22050 Hz、1 声道下的�
 SKIP .flac / 22050 Hz / 2 ch 系统编码器不支持 22050 Hz、2 声道下的所选编码参数。
 SKIP .flac / 32000 Hz / 1 ch 系统编码器不支持 32000 Hz、1 声道下的所选编码参数。
 SKIP .flac / 32000 Hz / 2 ch 系统编码器不支持 32000 Hz、2 声道下的所选编码参数。
-PASS 270, SKIP 8 parameter sets, FAIL 0, 38.18 s
+PASS 270, SKIP 8 parameter sets, FAIL 0, 38.83 s
 NuGet VulnerabilityInfo (2 pages, 358 ranges, 4 pack IDs) no known match for 10.0.16. Sources: 2026-12-24T03:31:39Z, 2026-12-27T09:31:58Z
